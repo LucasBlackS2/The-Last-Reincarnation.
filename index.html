@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Roda das 12 Vidas: um jogo em que a alma atravessa os doze signos do zodíaco, um por vida. Peixes é a última reencarnação.">
+<style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}img{max-width:100%}</style>
+<title>Roda das 12 Vidas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: um jogo místico, noite estrelada
+   IDEA a roda do zodíaco como roda de reencarnação: Áries é a primeira vida, Peixes a última
+   PICTURE a roda grande dos 12 signos, que gira até a vida escolhida
+   COLOUR noite índigo, ouro estelar, coral para o momento da escolha
+   TYPE Cinzel + Nunito Sans
+   LAYOUT laptop: roda à esquerda, painel da história à direita; celular: título, roda, painel */
+:root{color-scheme:dark;--bg:#140f33;--ink:#f1ecff;--mut:#b9b0e2;--gold:#f2c14e;--coral:#ff7a6b;--panel:#1e1750;--line:#3b3080;--seg:#221a5c;--seg2:#1a1449}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 30% 0%,#251b66 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header h1{font:800 clamp(32px,5vw,50px)/1.05 Cinzel,serif;margin:0;color:var(--gold)}
+header p{margin:.4em 0 0;color:var(--mut);max-width:60ch}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.mus{flex:none;min-height:44px;padding:8px 16px;font-size:15px}
+.mus[aria-pressed=false]{background:transparent;color:var(--gold)}
+.game{display:grid;gap:clamp(20px,3vw,40px);margin-top:24px;align-items:start}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wheelbox{position:sticky;top:20px}}
+.wheelbox{position:relative;aspect-ratio:1;max-width:560px;width:100%;margin:0 auto}
+.wheelbox svg{width:100%;height:100%;display:block}
+#rot{transition:transform 2.2s cubic-bezier(.2,.8,.2,1);transform-origin:200px 200px}
+.gl{transition:transform 2.2s cubic-bezier(.2,.8,.2,1)}
+.idle #rot{animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.idle #rot{animation:none}#rot,.gl{transition:none}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px)}
+.panel h2{font:800 clamp(26px,3.4vw,34px)/1.1 Cinzel,serif;margin:0 0 .3em}
+.panel p{margin:0 0 1em}
+.mut{color:var(--mut)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;font:16px "Nunito Sans";padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#120d33;color:var(--ink)}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{font:800 16px "Nunito Sans";min-height:46px;padding:10px 20px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#1a1240;cursor:pointer}
+button.alt{background:transparent;color:var(--gold)}
+button:hover{filter:brightness(1.1)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.err{color:var(--coral);font-weight:700;min-height:1.5em;margin:10px 0 0}
+.tag{display:inline-block;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;background:#2c2370;color:var(--gold);margin-bottom:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0 14px}
+.facts div{background:#17113f;border-radius:12px;padding:10px 14px}
+.facts b{display:block;font-size:13px;color:var(--mut);font-weight:700}
+.scene{background:#17113f;border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 16px}
+.choice{display:block;width:100%;text-align:left;border-radius:14px;margin-top:10px;background:#17113f;color:var(--ink);border:1px solid var(--line);padding:14px 18px;line-height:1.4}
+.choice:hover{border-color:var(--coral)}
+.out{border-left-color:var(--coral)}
+.prog{display:flex;gap:4px;margin:6px 0 16px}
+.prog i{flex:1;height:6px;border-radius:3px;background:#2c2370}
+.prog i.on{background:var(--gold)}
+.prog i.now{background:var(--coral)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-top:14px}
+.pick button{border-radius:12px;background:#17113f;color:var(--ink);border:1px solid var(--line);text-align:left;padding:10px 12px;line-height:1.3;font-weight:700}
+.pick button.me{border-color:var(--gold)}
+.pick .sy{color:var(--gold);font-size:22px;margin-right:6px}
+.pick small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.lives{margin-top:clamp(28px,4vw,48px)}
+.lives h2{font:800 clamp(24px,3vw,30px)/1.1 Cinzel,serif;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;list-style:none;padding:0;margin:0}
+.grid li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:12px 14px;border-radius:12px;background:#1a1449;border:1px solid transparent}
+.grid li.me{border-color:var(--gold)}
+.grid .sy{grid-row:span 2;font-size:28px;color:var(--gold);width:1.3em;text-align:center}
+.grid .nm{font-weight:800}
+.grid .pf{color:var(--mut);font-size:14px}
+.foot{color:var(--mut);font-size:13px;margin-top:24px}
+.sex{border:0;padding:0;margin:14px 0 0;display:flex;gap:20px;flex-wrap:wrap}
+.sex legend{font-weight:700;padding:0;margin-bottom:6px;float:left;width:100%}
+.sex label{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;cursor:pointer}
+.sex input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
+.achs{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.achs li{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#17113f;opacity:.55}
+.achs li.on{opacity:1;border:1px solid var(--gold)}
+.achs .medal{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#2c2370;color:var(--mut);font-weight:900;font-size:18px}
+.achs li.on .medal{background:var(--gold);color:#1a1240}
+.achs small{display:block;color:var(--mut);font-size:14px}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px;margin-top:14px}
+.skin{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;background:#17113f;color:var(--ink);border:1px solid var(--line);padding:10px;text-align:center;line-height:1.3;min-height:0}
+.skin.me{border:2px solid var(--gold)}
+.skin small{color:var(--mut);font-weight:400;font-size:13px}
+.skin:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.8)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:50;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center;max-width:calc(100% - 32px)}
+.toast b{display:block;color:var(--gold)}
+.toast span{font-size:14px;color:var(--mut)}
+.legend{margin-top:clamp(28px,4vw,48px);max-width:72ch;border-left:3px solid var(--gold);padding-left:clamp(14px,2vw,24px)}
+.legend h2{font:800 clamp(24px,3vw,30px)/1.1 Cinzel,serif;margin:0 0 12px;color:var(--gold)}
+.legend p{color:var(--mut);font-size:17px;margin:0 0 .9em}
+.st{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:4px}
+.st.ok{background:#2f6b3a;color:#c9f2c2}
+.st.lk{background:#3b3080;color:var(--mut)}
+.pick button:disabled{opacity:.5;cursor:not-allowed;filter:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;touch-action:none}
+.pad{position:relative;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#2c2370,#17113f 70%);border:2px solid var(--line);box-shadow:inset 0 4px 12px rgba(0,0,0,.5);touch-action:none;cursor:grab}
+.pad i{position:absolute;width:0;height:0;border:7px solid transparent;opacity:.6}
+.pad .au{left:50%;top:8px;margin-left:-7px;border-bottom-color:var(--mut)}
+.pad .ad{left:50%;bottom:8px;margin-left:-7px;border-top-color:var(--mut)}
+.pad .al{top:50%;left:8px;margin-top:-7px;border-right-color:var(--mut)}
+.pad .ar{top:50%;right:8px;margin-top:-7px;border-left-color:var(--mut)}
+.knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a3,#f2c14e 55%,#a87a22);box-shadow:0 5px 12px rgba(0,0,0,.45);transition:transform .07s;pointer-events:none}
+.exit{position:absolute;top:10px;left:10px;min-height:40px;padding:6px 16px;font-size:15px;z-index:2;background:rgba(20,15,51,.85);color:var(--gold)}
+.act{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 180px);min-height:52px;line-height:1.2;font-size:15px;border-radius:16px}
+.act:disabled{opacity:.55;cursor:default;filter:none;background:rgba(20,15,51,.78);color:var(--mut);border-color:var(--line)}
+.stat{display:grid;grid-template-columns:8.5em 1fr 2.6em;align-items:center;gap:10px;margin:6px 0;font-size:15px}
+.stat b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:#2c2370;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.places{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.places li{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:start;font-size:15px}
+.places b{display:block}
+.sw{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.msg{min-height:3.4em}
+.story{font-size:18px;line-height:1.65;animation:fade .6s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.story{animation:none}}
+.playing .act.act2:disabled{background:rgba(20,15,51,.78);color:var(--mut);border-color:var(--line)}
+.playing .act.act2{grid-column:4;margin-top:0;margin-bottom:22px;background:var(--coral);border-color:var(--coral);color:#1a1240}
+.dlg{position:absolute;left:12px;right:12px;bottom:76px;background:rgba(20,15,51,.95);border:2px solid var(--gold);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:2}
+.dlg b{color:var(--gold);display:block;margin-bottom:4px}
+.dlg p{margin:0 0 10px;font-size:16px;line-height:1.5}
+.dlg button{min-height:40px;padding:6px 18px;font-size:15px}
+.wheelbox.playing{aspect-ratio:auto;display:grid;grid-template-columns:auto 1fr auto auto;gap:10px 14px;align-items:center}
+.playing svg{display:none}
+.playing #cv{position:static;width:100%;height:auto;aspect-ratio:1;display:block;grid-column:1/-1}
+.hint{grid-column:1/-1;font-size:15px;color:var(--mut);text-align:center;min-height:1.5em}
+.hint b{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--gold);color:#1a1240;font-size:13px;margin-right:4px}
+.hint b.bb{background:var(--coral)}
+.playing .pad{grid-column:1;grid-row:3}
+.playing #cv{grid-row:1}
+.hint{grid-row:2}
+.playing .act{position:static;grid-row:3;grid-column:3;width:66px;height:66px;min-height:66px;border-radius:50%;padding:0;font-size:24px;max-width:none;margin-top:22px}
+.padst{flex:none;align-self:center;font-size:13px;font-weight:800;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin-left:auto}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div class="top"><h1>Roda das 12 Vidas</h1><span class="padst" id="padst" hidden>Controle conectado</span><button class="mus" id="mus" aria-pressed="false">♪ Ligar música</button></div>
+    <p>Dizem que toda alma atravessa os doze signos, um por vida. Áries é o primeiro nascimento. Peixes é a última reencarnação, antes da alma se libertar da roda. Em qual vida você está?</p>
+  </header>
+
+  <div class="game">
+    <div class="wheelbox idle" id="wb"><svg viewBox="0 0 400 400" id="wheel" role="img" aria-label="Roda dos 12 signos"></svg><canvas id="cv" hidden aria-label="Mapa da vida"></canvas><div class="hint" id="hint" hidden></div><button class="act" id="act" hidden disabled>Chegue perto de uma porta</button><button class="act act2" id="talk" hidden>Conversar</button><div class="dlg" id="dlg" hidden><b id="dlgn"></b><p id="dlgt"></p><button id="dlgb">Continuar</button><div class="btns" id="dlgc" style="margin-top:0"></div></div><div class="pad" id="pad" hidden role="application" aria-label="Joystick: arraste para andar"><i class="au"></i><i class="ad"></i><i class="al"></i><i class="ar"></i><div class="knob" id="knob"></div></div><button class="exit" id="exit" hidden>Sair</button></div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </div>
+
+  <div class="toast" id="toast" hidden role="status"><b></b><span></span></div>
+  <section class="legend">
+    <h2>A lenda da roda</h2>
+    <p>Conta uma lenda antiga que, no primeiro amanhecer do mundo, as estrelas teceram uma roda com doze raios, um para cada signo. Toda alma que nasce precisa girar essa roda: desce à Terra doze vezes, uma em cada signo, e em cada vida aprende uma lição que só aquele signo sabe ensinar.</p>
+    <p>Dizem que Áries é sempre o primeiro choro e Peixes é sempre o último suspiro. Por isso a última vida é a mais difícil: nela, a alma carrega a memória de todas as outras.</p>
+    <p>E dizem também que, ao final das 12 vidas, a alma que viveu com sabedoria vira uma estrela nova no céu e passa a brilhar para guiar quem ainda está girando na roda. Mas a lenda guarda um segredo: algumas almas, mesmo livres, escolhem voltar. Não por castigo, mas por saudade de viver.</p>
+  </section>
+
+  <section class="lives">
+    <h2>As doze vidas da alma</h2>
+    <ul class="grid" id="lives"></ul>
+  </section>
+  <p class="foot">Protótipo: as contas ficam salvas só neste navegador. A ideia de Peixes como última reencarnação vem da tradição astrológica popular e é usada aqui como história do jogo. A lenda da roda foi criada para o jogo.</p>
+</div>
+
+<script>
+{
+const C=(q,a,ao,b,bo)=>({q,a:[a,ao],b:[b,bo]});
+const S=[
+ {id:'ari',n:'Áries',sy:'♈',d:'21/03 a 19/04',pf:'Cirurgião(ã) de trauma',cur:'Medicina',el:'Fogo',rg:'Marte',dom:'Coragem',des:'Impaciência',
+  pq:'Marte é o planeta da ação e da coragem. O ariano decide rápido sob pressão, como quem opera vidas no pronto-socorro.',
+  intro:'Sua alma acabou de entrar na roda. Tudo é novo, e você nasce com fogo no peito.',
+  dia:'Plantão de 24 horas no maior hospital da cidade. {n} veste o jaleco às 7h, e o pronto-socorro já está lotado.',
+  ch:[C('Chega um ferido grave. O protocolo manda esperar o anestesista, mas o paciente está piorando.','Operar sozinho, agora','Você salva o paciente, mas por pouco. Coragem sem plano custa caro.','Chamar a equipe e operar junto','Em dois minutos a equipe está pronta e a cirurgia é um sucesso. Coragem também é saber liderar.'),
+   C('Um residente erra um ponto na frente de todos e fica paralisado de vergonha.','Assumir o lugar dele sem dizer nada','O paciente fica bem, mas o residente perde a confiança e pensa em desistir.','Guiar o residente para corrigir','Ele corrige com as mãos tremendo. Daqui a dez anos, será um ótimo cirurgião.'),
+   C('Fim do plantão. Você está exausto e chega mais uma ambulância. Há um colega descansado no hospital.','Operar mesmo cansado','Dá certo, mas você quase erra. Coragem não é ignorar os próprios limites.','Passar o caso para o colega','O paciente é atendido por mãos firmes. Saber parar também é coragem.')]},
+ {id:'tou',n:'Touro',sy:'♉',d:'20/04 a 20/05',pf:'Agrônomo(a)',cur:'Agronomia',el:'Terra',rg:'Vênus',dom:'Persistência',des:'Apego',
+  pq:'Touro é o signo de terra mais ligado à natureza e à paciência. Vênus traz o gosto pelo que é fértil e bem cuidado.',
+  intro:'Nesta vida, sua alma aprende o valor da terra e do que se constrói com paciência.',
+  dia:'{n} acorda antes do sol. Como agrônomo(a), cuida de uma fazenda de café no Agreste e orienta dezenas de pequenos produtores da região.',
+  ch:[C('A seca chegou. Um pequeno agricultor vizinho pede parte da água do açude da fazenda.','Guardar a água para a fazenda','A colheita da fazenda sobrevive, mas a do vizinho seca. Fartura sem partilha pesa.','Dividir a água','As duas lavouras sobrevivem menores, e no ano seguinte vocês plantam juntos.'),
+   C('Uma praga aparece no cafezal. O veneno mais forte resolve em dois dias, mas contamina o rio.','Usar o veneno forte','A praga some, mas os peixes do rio morrem e os vizinhos adoecem.','Usar controle biológico','Demora três semanas e você perde parte da safra, mas a terra e o rio continuam vivos.'),
+   C('O dono da fazenda quer derrubar a mata da encosta para plantar mais.','Aceitar, é ele quem paga','A safra cresce por dois anos, até a chuva levar a encosta embora.','Mostrar os números da erosão','Ele resiste, mas vê os dados e desiste. A mata segura a terra por gerações.')]},
+ {id:'gem',n:'Gêmeos',sy:'♊',d:'21/05 a 20/06',pf:'Jornalista',cur:'Jornalismo',el:'Ar',rg:'Mercúrio',dom:'Comunicação',des:'Dispersão',
+  pq:'Mercúrio rege a comunicação. O geminiano é curioso, rápido e vive de trocar informação.',
+  intro:'Sua alma descobre o poder da palavra, e a responsabilidade que vem com ela.',
+  dia:'Redação de um portal de notícias, 9h. {n} tem três pautas, dois telefones tocando e o editor pedindo a matéria para ontem.',
+  ch:[C('Chega uma notícia bombástica, ainda sem confirmação. O concorrente vai publicar em uma hora.','Publicar primeiro','Você ganha o furo, mas a notícia estava errada e prejudica um inocente.','Checar antes','Você perde o furo, mas sua matéria é a única correta. Sua palavra passa a valer ouro.'),
+   C('Um político oferece uma entrevista exclusiva, desde que você não pergunte sobre um escândalo.','Aceitar as condições','A entrevista sai, mas os leitores percebem o que ficou de fora.','Recusar e perguntar o que importa','Ele cancela a entrevista, mas sua reportagem sobre o escândalo ganha um prêmio.'),
+   C('Uma matéria sua viraliza com comentários de ódio contra uma pessoa citada.','Deixar como está, está dando audiência','A audiência dispara, e a pessoa precisa mudar de cidade.','Revisar o texto e moderar os comentários','A audiência cai, mas a pessoa agradece. Comunicar também é proteger.')]},
+ {id:'can',n:'Câncer',sy:'♋',d:'21/06 a 22/07',pf:'Enfermeiro(a)',cur:'Enfermagem',el:'Água',rg:'Lua',dom:'Cuidado',des:'Esquecer de si',
+  pq:'A Lua rege o cuidado e o acolhimento. O canceriano protege os outros como protege a própria família.',
+  intro:'Nesta vida, sua alma aprende a cuidar dos outros como se fossem família.',
+  dia:'Ala de pediatria, plantão noturno. {n} conhece cada criança pelo nome e sabe qual delas tem medo do escuro.',
+  ch:[C('Você está no terceiro plantão seguido. Um colega se oferece para cobrir o seu turno.','Recusar e continuar','Você aguenta, mas comete um erro de cansaço. Quem cuida também precisa ser cuidado.','Aceitar e descansar','Você volta inteiro e atende melhor. Cuidar de si é parte de cuidar dos outros.'),
+   C('Uma mãe desesperada grita com você porque o remédio do filho atrasou.','Responder no mesmo tom','Ela se cala, mas a criança passa a noite assustada.','Ouvir, explicar e acalmar','Ela chora no seu ombro. Às vezes, quem grita só precisa de cuidado também.'),
+   C('Você percebe que um colega anotou a dose errada no prontuário.','Corrigir e não falar nada','O erro some, mas ele repete na semana seguinte com outro paciente.','Conversar com ele e avisar a chefia','Ele fica chateado, mas o hospital revisa os protocolos e o erro não se repete.')]},
+ {id:'leo',n:'Leão',sy:'♌',d:'23/07 a 22/08',pf:'Contador(a)',cur:'Ciências Contábeis',el:'Fogo',rg:'Sol',dom:'Liderança',des:'Orgulho',
+  pq:'O Sol rege a liderança e a confiança. O leonino gosta de ser a pessoa em quem todos confiam, e o contador guarda a saúde financeira de uma empresa.',
+  intro:'Sua alma quer brilhar. Nesta vida, você cuida das contas e da confiança das pessoas.',
+  dia:'Segunda-feira, 8h. {n} abre o escritório de contabilidade. Na mesa, notas fiscais de doze empresas, e o prazo do imposto de renda vence na sexta.',
+  ch:[C('Seu maior cliente pede para você "dar um jeito" de esconder parte do faturamento e pagar menos imposto.','Fazer o que ele pede','Ele paga menos este ano, mas a Receita descobre e o seu registro de contador fica em risco.','Recusar e propor um planejamento tributário legal','Ele reclama, mas economiza dentro da lei. No ano seguinte, indica mais três empresas para você.'),
+   C('Você encontra um erro seu no balanço de um cliente importante. Ninguém percebeu.','Corrigir em silêncio','Ninguém descobre, mas você vive com medo de ser pego.','Assumir o erro e corrigir','O cliente se impressiona com a sua honestidade e confia ainda mais em você. O verdadeiro brilho é a integridade.'),
+   C('Quinta-feira, 23h. Faltam dez declarações e o prazo acaba amanhã. Seu estagiário oferece ajuda, mas ainda é inexperiente.','Fazer tudo sozinho, do seu jeito','Você termina às 5h da manhã, exausto, e esquece uma dedução de um cliente.','Ensinar e dividir o trabalho','Vocês terminam à meia-noite. Liderar é fazer os outros brilharem também.')]},
+ {id:'vir',n:'Virgem',sy:'♍',d:'23/08 a 22/09',pf:'Biomédico(a)',cur:'Biomedicina',el:'Terra',rg:'Mercúrio',dom:'Precisão',des:'Perfeccionismo',
+  pq:'Virgem é o signo da análise, da saúde e dos detalhes. Nada mais virginiano que um laboratório onde cada número importa.',
+  intro:'Nesta vida, sua alma aprende a servir com conhecimento e atenção aos detalhes.',
+  dia:'Laboratório de análises clínicas, 6h. {n} tem duzentas amostras para analisar antes do almoço.',
+  ch:[C('O laudo de um paciente está quase pronto, mas você quer repetir todas as análises. O médico precisa do resultado hoje.','Repetir tudo','O laudo sai perfeito, mas tarde demais para o melhor tratamento.','Liberar com o que tem','Você confia no seu conhecimento, e o tratamento começa a tempo.'),
+   C('Um equipamento dá um resultado estranho. Pode ser defeito ou uma doença rara.','Descartar como erro da máquina','Era uma doença rara. O paciente só descobre meses depois, em outro laboratório.','Investigar com outro método','Você confirma a doença cedo, e o tratamento tem tudo para dar certo.'),
+   C('Um colega entrega um relatório com pequenos erros, e você sente vontade de refazer tudo.','Refazer você mesmo','Fica perfeito, mas você não dorme e o colega se sente inútil.','Apontar os erros e deixar ele corrigir','Ele aprende, e o próximo relatório vem impecável. Ajudar é diferente de controlar.')]},
+ {id:'lib',n:'Libra',sy:'♎',d:'23/09 a 22/10',pf:'Advogado(a)',cur:'Direito',el:'Ar',rg:'Vênus',dom:'Equilíbrio',des:'Indecisão',
+  pq:'A balança de Libra é o símbolo da justiça. O libriano busca equilíbrio e sabe negociar.',
+  intro:'Sua alma chega à metade da roda e aprende o que é justiça.',
+  dia:'Escritório no centro, 9h. {n} tem três audiências na semana e uma pilha de processos que só cresce.',
+  ch:[C('Duas famílias disputam a mesma terra. As duas têm razão em parte.','Dar tudo a quem tem o documento','A lei foi cumprida, mas a briga continua por gerações.','Propor um acordo','Leva meses, mas as duas famílias saem em paz.'),
+   C('Seu cliente é culpado, e você descobre uma falha no processo que o deixaria livre.','Usar a falha','Ele sai livre e comete o mesmo crime meses depois.','Defendê-lo com honestidade e buscar uma pena justa','Ele cumpre a pena, se arrepende e te agradece anos depois.'),
+   C('Os dois sócios do escritório brigam, e cada um quer o seu apoio.','Ficar do lado de quem paga mais','O escritório racha, e você perde os dois.','Mediar uma conversa entre eles','Depois de horas de conversa, eles fazem as pazes. O equilíbrio é o seu dom.')]},
+ {id:'esc',n:'Escorpião',sy:'♏',d:'23/10 a 21/11',pf:'Psicólogo(a)',cur:'Psicologia',el:'Água',rg:'Plutão',dom:'Intuição',des:'Desconfiança',
+  pq:'Plutão rege o que está escondido e a transformação. O escorpiano mergulha fundo na mente das pessoas.',
+  intro:'Nesta vida, sua alma mergulha nos segredos e aprende a enxergar o que está escondido.',
+  dia:'Consultório, 14h. {n} atende oito pacientes por dia, e cada um chega com uma história que ninguém mais conhece.',
+  ch:[C('Um paciente guarda um segredo que o está afastando da família. A família pede que você conte o que sabe.','Contar à família','A família descobre, mas o paciente nunca mais confia em ninguém.','Ajudar o paciente a contar ele mesmo','Leva semanas, mas ele conta com as próprias palavras, e a família o abraça.'),
+   C('Um paciente desperta em você lembranças difíceis da sua própria vida.','Continuar atendendo sem falar disso','Você perde a objetividade e o tratamento não avança.','Levar o caso para a supervisão','Você entende o que sentiu e volta a atender com clareza. Até quem cuida da mente precisa ser ouvido.'),
+   C('Uma empresa oferece muito dinheiro para você contar o que os funcionários dizem nas sessões.','Aceitar','O dinheiro entra, mas várias pessoas perdem o emprego por conversas que achavam ser sigilosas.','Recusar e propor um programa de saúde mental','Você ganha menos, mas a empresa adota o programa e o ambiente melhora para todos.')]},
+ {id:'sag',n:'Sagitário',sy:'♐',d:'22/11 a 21/12',pf:'Professor(a) de Geografia',cur:'Licenciatura em Geografia',el:'Fogo',rg:'Júpiter',dom:'Sabedoria',des:'Inquietação',
+  pq:'Júpiter rege o ensino, as viagens e a sabedoria. O sagitariano quer conhecer o mundo e ensinar sobre ele.',
+  intro:'Sua alma quer conhecer o mundo e ensinar o que aprendeu pelo caminho.',
+  dia:'Escola pública no interior, 7h. {n} chega com um mapa-múndi debaixo do braço e trinta alunos que nunca saíram da cidade.',
+  ch:[C('Os alunos acham Geografia chata e não prestam atenção.','Passar mais exercícios para disciplinar','Eles decoram para a prova e esquecem tudo no dia seguinte.','Levar a turma para mapear o próprio bairro','Eles descobrem o rio, a feira e a história da cidade. Pela primeira vez, Geografia faz sentido.'),
+   C('Um aluno faz uma pergunta que você não sabe responder.','Inventar uma resposta','Ele descobre depois que estava errada e passa a duvidar de você.','Dizer que não sabe e pesquisar junto','Vocês descobrem a resposta juntos. Sabedoria é saber o que ainda falta aprender.'),
+   C('Uma escola em outro país te convida para ensinar lá, mas seus alunos estão no meio do ano letivo.','Partir agora','Você conhece o mundo, mas seus alunos ficam meses sem professor.','Terminar o ano e preparar um substituto','Quando você parte, deixa alguém para continuar. Sua liberdade agora tem raiz.')]},
+ {id:'cap',n:'Capricórnio',sy:'♑',d:'22/12 a 19/01',pf:'Engenheiro(a) civil',cur:'Engenharia Civil',el:'Terra',rg:'Saturno',dom:'Disciplina',des:'Rigidez',
+  pq:'Saturno rege a estrutura, o tempo e a responsabilidade. O capricorniano constrói devagar e para durar.',
+  intro:'Nesta vida, sua alma constrói coisas que vão durar mais do que você.',
+  dia:'Canteiro de obras, 7h. {n} coloca o capacete. A ponte que liga dois bairros precisa ficar pronta em seis meses.',
+  ch:[C('O fornecedor oferece um aço mais barato, fora da norma. A diferença pagaria o atraso.','Comprar o aço barato','A obra fica no orçamento, mas a ponte precisa de reforma em cinco anos.','Manter o aço da norma e renegociar o prazo','Custa mais, mas a ponte passa em todas as vistorias.'),
+   C('Um operário veterano sugere um jeito de montar as vigas que não está em nenhum livro.','Ignorar, o engenheiro é você','A obra segue no método antigo, lenta e cara.','Testar a ideia com cálculo','A ideia funciona e economiza semanas. Disciplina também é saber ouvir.'),
+   C('A ponte precisa ficar pronta no prazo, mas um operário aponta uma falha que atrasaria tudo.','Manter o prazo','A ponte é inaugurada, mas racha no primeiro inverno.','Parar e corrigir','Atrasa um mês, mas a ponte dura cem anos.')]},
+ {id:'aqu',n:'Aquário',sy:'♒',d:'20/01 a 18/02',pf:'Programador(a)',cur:'Análise e Desenvolvimento de Sistemas',el:'Ar',rg:'Urano',dom:'Inovação',des:'Distanciamento',
+  pq:'Urano rege a tecnologia e as ideias à frente do tempo. O aquariano pensa no coletivo e no futuro.',
+  intro:'Sua alma está quase no fim da roda e passa a pensar no futuro de todos.',
+  dia:'Home office, 10h. {n} abre o computador: café do lado, três telas e um aplicativo que pode mudar a educação do país.',
+  ch:[C('Sexta-feira, 18h. O sistema cai e milhares de usuários ficam sem acesso.','Corrigir direto em produção, sem testar','Volta rápido, mas a correção apaga os dados de cem usuários.','Reverter a versão e corrigir com calma','O sistema volta em minutos, e a correção sai segura no sábado.'),
+   C('Você descobre uma falha de segurança que expõe dados dos usuários. Seu chefe quer esconder.','Esconder, como o chefe mandou','Meses depois, os dados vazam e todos descobrem que vocês sabiam.','Corrigir e avisar os usuários','A empresa passa vergonha por um dia, mas ganha a confiança de todos.'),
+   C('Uma empresa oferece muito dinheiro para comprar seu aplicativo e mantê-lo fechado.','Vender','Você fica rico, e a ideia some numa gaveta.','Lançar aberto para todos','Você ganha menos, mas o app chega às escolas do país inteiro.')]},
+ {id:'pei',n:'Peixes',sy:'♓',d:'19/02 a 20/03',pf:'Músico(a)',cur:'Música',el:'Água',rg:'Netuno',dom:'Empatia',des:'Fuga da realidade',
+  pq:'Netuno rege a arte, a música e a espiritualidade. Peixes sente o que os outros sentem e transforma isso em arte.',
+  intro:'Esta é a sua última reencarnação. Sua alma carrega um pouco de cada uma das onze vidas anteriores.',
+  dia:'Um bar pequeno em Recife, 21h. {n} afina o violão. A música sempre foi o jeito da sua alma falar.',
+  ch:[C('Uma gravadora quer contratar você, mas pede que mude seu estilo para soar como os sucessos do momento.','Mudar o estilo','Você toca nas rádios, mas não se reconhece nas próprias músicas.','Manter a sua voz','Você cresce devagar, mas quem te ouve sente que é verdade.'),
+   C('Um amigo músico está passando necessidade. Você tem só o dinheiro do aluguel do mês.','Fingir que não viu','Você paga o aluguel, mas não consegue compor nada por semanas.','Dividir o que tem','O mês fica apertado, mas vocês compõem juntos a melhor música da sua vida.'),
+   C('É a sua última apresentação. Você pode tocar a música famosa que todos pedem, ou a que escreveu sobre todas as suas vidas.','A música famosa','O público aplaude, mas algo fica por dizer.','A música das suas vidas','No fim, o silêncio é total. Depois, todos choram juntos. Você entendeu as onze vidas que vieram antes.')]}
+];
+const CUT=[[1,20,'aqu'],[2,19,'pei'],[3,21,'ari'],[4,20,'tou'],[5,21,'gem'],[6,21,'can'],[7,23,'leo'],[8,23,'vir'],[9,23,'lib'],[10,23,'esc'],[11,22,'sag'],[12,22,'cap']];
+function signOf(iso){const[y,m,d]=iso.split('-').map(Number);let s='cap';for(const[cm,cd,id]of CUT)if(m>cm||(m===cm&&d>=cd))s=id;return S.findIndex(x=>x.id===s)}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vs=s=>s+'︎';
+let mem={};
+const load=()=>{try{return JSON.parse(localStorage.getItem('r12v_users')||'{}')}catch(e){return mem}};
+const save=u=>{mem=u;try{localStorage.setItem('r12v_users',JSON.stringify(u))}catch(e){}};
+let st={view:'home',user:null,sign:-1,k:0,karma:0,res:null};
+const P=document.getElementById('panel'),W=document.getElementById('wheel'),WB=document.getElementById('wb');
+
+function wheel(){
+  const cx=200,cy=200,R=188,r=118,pt=(a,rr)=>[cx+rr*Math.cos(a*Math.PI/180),cy+rr*Math.sin(a*Math.PI/180)];
+  let seg='',gl='';
+  S.forEach((s,i)=>{
+    const a0=-105+i*30,a1=a0+30,[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r);
+    seg+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${i%2?'var(--seg2)':'var(--seg)'}" stroke="var(--line)" id="sg${i}"/>`;
+    const[gx,gy]=pt(a0+15,156),[nx,ny]=pt(a0+15,132);
+    gl+=`<g class="gl" id="gl${i}" style="transform-origin:${gx}px ${gy}px"><text x="${gx}" y="${gy+10}" text-anchor="middle" font-size="28" fill="var(--gold)">${vs(s.sy)}</text></g><text x="${nx}" y="${ny+4}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--mut)">${i+1}</text>`;
+  });
+  let stars='';let sd=7;for(let i=0;i<40;i++){sd=sd*16807%2147483647;const a=sd%360;sd=sd*16807%2147483647;const rr=sd%110;stars+=`<circle cx="${pt(a,rr)[0]}" cy="${pt(a,rr)[1]}" r="${(i%3)*.5+.6}" fill="#fff" opacity=".5"/>`}
+  W.innerHTML=`<circle cx="200" cy="200" r="196" fill="none" stroke="var(--gold)" stroke-width="1.5" opacity=".6"/>
+  <g id="rot">${seg}${gl}</g>
+  <circle cx="200" cy="200" r="112" fill="#120d33" stroke="var(--line)"/>${stars}
+  <text id="cs" x="200" y="214" text-anchor="middle" font-size="56" fill="var(--gold)" font-family="Cinzel">?</text>
+  <text id="cl" x="200" y="246" text-anchor="middle" font-size="13" font-weight="800" fill="var(--mut)">gire a roda</text>
+  <path d="M200 22 L190 4 L210 4Z" fill="var(--coral)"/>`;
+}
+let turns=0;
+function spinTo(i){
+  WB.classList.remove('idle');turns+=2;
+  const deg=-(i*30)-360*turns;document.getElementById('rot').style.transform=`rotate(${deg}deg)`;
+  S.forEach((_,k)=>{document.getElementById('gl'+k).style.transform=`rotate(${-deg}deg)`;document.getElementById('sg'+k).setAttribute('fill',k===i?'#3a2a8a':(k%2?'var(--seg2)':'var(--seg)'))});
+  document.getElementById('cs').textContent=vs(S[i].sy);document.getElementById('cl').textContent=`vida ${i+1} de 12`;
+}
+function lives(me){
+  document.getElementById('lives').innerHTML=S.map((s,i)=>`<li class="${i===me?'me':''}"><span class="sy">${vs(s.sy)}</span><span class="nm">${i+1}. ${s.n} <span class="mut" style="font-weight:400;font-size:13px">${s.d}</span></span><span class="pf">${s.pf} (${s.cur})${st.user&&doneOf()[s.id]!=null?' <span class="st ok">Concluída</span>':''}${st.user&&locked(i)?' <span class="st lk">Bloqueada</span>':''}</span></li>`).join('');
+}
+const prog=i=>`<div class="prog" aria-label="Vida ${i+1} de 12">${S.map((_,k)=>`<i class="${k<i?'on':k===i?'now':''}"></i>`).join('')}</div>`;
+const first=()=>esc(st.user.nome.split(' ')[0]);
+
+function render(){
+  const v=st.view,u=st.user,i=st.sign,s=S[i],born=u?signOf(u.nasc):-1;
+  const playing=['play','prova','res','cine','ending'].includes(v)&&!!st.g;CV.hidden=!playing;WB.classList.toggle('playing',playing);PAD.hidden=ACT.hidden=HINT.hidden=v!=='play';TALK.hidden=true;EXIT.hidden=!(v==='play'&&st.room);DLGE.hidden=!st.dlg||v!=='play';if(playing&&!raf)raf=requestAnimationFrame(draw);
+  clearInterval(typer);M.scene(sceneFor());
+  if(v==='cine'){const j=J[s.id],n=st.user.nome.split(' ')[0],H=HIST[s.id];
+    const cap=[H[0],H[1],`Os anos passaram. Entre noites de estudo e muita dedicação, ${n} se formou em ${s.cur}. A família inteira estava na plateia.`,H[2]+` Objetivo inicial: encontre ${ART[s.id]} ${j.m.toLowerCase()}.`][st.cs].replace('{n}',n);
+    P.innerHTML=`<span class="tag">${['Nascimento','Lembrança: infância','Lembrança: formatura','Hoje'][st.cs]}</span><div class="prog">${[0,1,2,3].map(k=>`<i class="${k<st.cs?'on':k===st.cs?'now':''}"></i>`).join('')}</div><h2>${['Você nasceu','Como tudo começou','O dia da formatura','O começo do jogo'][st.cs]}</h2><p class="story" id="cap"></p><div class="btns"><button data-go="cnext">${st.cs<3?'Próximo':'Começar a jogar'}</button>${st.cs<3?'<button class="alt" data-go="cskip">Pular abertura</button>':''}</div>`;typeCap(cap)}
+  if(v==='play'){const j=J[s.id],PL=[['m','Aulas',j.m,'Estudar: +1 conhecimento, gasta 1 de energia'],['p','Prática',j.p[0],j.p[1]+': troca 1 conhecimento por 1 habilidade, gasta 1 de energia'],['o','Trabalho',j.o[0],j.o[1]+': usa 2 de habilidade'],['c','Casa','Sua casa','Descansar: energia cheia']];
+    P.innerHTML=`<span class="tag">${s.n}: ${s.pf}</span><h2 id="obj"></h2><p class="mut">Ande com as setas, WASD, o direcional na tela ou um controle de videogame. Pare na porta de um lugar e aperte A (ou Espaço) para agir. Perto do mentor, B (ou C) abre a conversa.</p><div id="hud"></div><ul class="places">${PL.map(p=>`<li><span class="sw" style="background:${BC[p[0]]}"></span><span><b>${p[1]}: ${p[2]}</b><span class="mut">${p[3]}</span></span></li>`).join('')}</ul><p class="scene msg" id="msg"></p><div class="btns"><button class="alt" data-go="vida">Sair desta vida</button></div>`}
+  if(v==='home')P.innerHTML=`<h2>Antes de nascer</h2><p>A roda guarda doze vidas, cada uma com uma profissão, um dom e um dia a dia cheio de escolhas. Sua data de nascimento mostra em qual vida sua alma está, mas você pode escolher viver qualquer uma.</p><p class="mut">Para zerar o jogo, viva as 12 vidas. Peixes, a última reencarnação, só abre depois das outras 11. Escolha bem em Peixes, e a roda se fecha para sempre.</p><div class="btns"><button data-go="cad">Criar minha conta</button><button class="alt" data-go="login">Já tenho conta</button></div>`;
+  if(v==='cad')P.innerHTML=`<h2>Cadastro</h2><form id="f"><label for="nome">Nome</label><input id="nome" required autocomplete="name"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="email"><label for="nasc">Data de nascimento</label><input id="nasc" type="date" required min="1900-01-01"><fieldset class="sex"><legend>Seu personagem</legend><label><input type="radio" name="sexo" value="m" checked> Masculino</label><label><input type="radio" name="sexo" value="f"> Feminino</label></fieldset><label for="senha">Senha</label><input id="senha" type="password" required minlength="4" autocomplete="new-password"><label for="senha2">Confirmar senha</label><input id="senha2" type="password" required minlength="4" autocomplete="new-password"><p class="err" id="e"></p><div class="btns"><button>Descobrir minha vida</button><button type="button" class="alt" data-go="home">Voltar</button></div></form>`;
+  if(v==='login')P.innerHTML=`<h2>Entrar</h2><form id="f"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="email"><label for="senha">Senha</label><input id="senha" type="password" required autocomplete="current-password"><p class="err" id="e"></p><div class="btns"><button>Entrar na roda</button><button type="button" class="alt" data-go="cad">Criar conta</button></div></form>`;
+  if(v==='ending'){const ok=life()>=6,id=s.id,n=first(),e=ok?ENDS[id]:ENDC[id];
+    P.innerHTML=`<span class="tag">${ok?'Final de sucesso':'Final: uma vida comum'}</span><h2>${e[0]}</h2><p class="story">${e[1]}</p><p class="story mut">${ok?(st.g.path==='self'?`Aprendendo sozinho, ${n} provou que o caminho podia ser seu.`:`Com a ajuda ${ART[id]==='a'?'da':'do'} ${J[id].m.toLowerCase()}, ${n} chegou mais longe do que imaginava.`):'Não foi uma vida ruim. Mas as lições pendentes deixaram o sonho pela metade.'}</p><div class="btns"><button data-go="fim">Continuar</button></div>`}
+  if(v==='paz')P.innerHTML=`<h2>Descanse em paz</h2><p class="story">A roda parou de girar. Sua alma, depois de doze vidas, finalmente descansa. Obrigado por viver cada uma delas.</p><div class="btns"><button data-go="reviver">Reviver as 12 vidas</button><button class="alt" data-go="sair">Voltar ao início</button></div>`;
+  if(v==='escolher')P.innerHTML=`<h2>Escolha sua vida</h2><p>Pelo seu nascimento, sua alma está em <b>${S[born].n}</b>. Mas a roda deixa você viver qualquer uma das doze.</p><div class="pick">${S.map((x,k)=>`<button class="${k===born?'me':''}" data-s="${k}"${locked(k)?' disabled':''}><span class="sy">${vs(x.sy)}</span>${x.n}<small>${locked(k)?'Bloqueada: viva as outras 11':doneOf()[x.id]!=null?'Concluída':x.pf}</small></button>`).join('')}</div><div class="btns"><button class="alt" data-go="vida">Voltar</button></div>`;
+  if(v==='vida')P.innerHTML=`<span class="tag">Vida ${i+1} de 12${i===born?', a do seu nascimento':', escolhida por você'}</span>${prog(i)}<h2>${first()}, agora você é ${s.pf.toLowerCase()}</h2><p>${s.intro}</p><div class="facts"><div><b>Signo</b>${s.n}</div><div><b>Faculdade</b>${s.cur}</div><div><b>Elemento e regente</b>${s.el}, ${s.rg}</div><div><b>Dom</b>${s.dom}</div><div><b>Desafio</b>${s.des}</div></div><p class="mut"><b>Por que esta profissão:</b> ${s.pq}</p><p class="mut"><b>Vidas concluídas: ${nDone()+(doneOf().pei!=null?1:0)} de 12.</b> Para zerar o jogo, viva todas. Peixes é sempre a última.</p><div class="btns">${locked(i)?'<p class="mut" style="width:100%;margin:0">Peixes é a última reencarnação. Complete as outras 11 vidas para desbloquear.</p>':'<button data-go="start">Começar a vida</button>'}<button class="alt" data-go="escolher">Escolher outra vida</button><button class="alt" data-go="skins">Skins</button><button class="alt" data-go="conq">Conquistas</button><button class="alt" data-go="sair">Sair</button></div>`;
+  if(v==='prova'){const c=s.ch[st.k];P.innerHTML=`<span class="tag">${s.n}: prova ${st.k+1} de 3</span><h2>Um dia de ${s.pf.toLowerCase()}</h2><p>${c.q}</p><button class="choice" data-c="a">${c.a[0]}</button><button class="choice" data-c="b">${c.b[0]}</button>`}
+  if(v==='res'){const c=s.ch[st.k],ok=st.res==='b';P.innerHTML=`<span class="tag">Prova ${st.k+1} de 3</span><h2>O que aconteceu</h2><p class="scene out">${c[st.res][1]}</p><div class="btns"><button data-go="next">${st.k<2?'Voltar ao mapa':'Ver o fim desta vida'}</button></div>`}
+  if(v==='fim'){const ok=life()>=6,last=s.id==='pei',nd=nDone(),nx=nextLife(i);let end,btn='';
+    if(last&&ok){P.innerHTML=`<span class="tag">Você zerou o jogo! Karma total da alma: ${Object.values(doneOf()).reduce((a,b)=>a+b,0)} de 96</span><h2>Você aprendeu a viver 12 vidas.</h2><p class="story">Foi coragem em Áries e paciência em Touro. Foi palavra em Gêmeos, cuidado em Câncer e brilho em Leão. Foi detalhe em Virgem, justiça em Libra e verdade em Escorpião. Foi caminho em Sagitário, estrutura em Capricórnio e futuro em Aquário. E, em Peixes, tudo isso virou música.</p><p class="story">Nessas 12 vidas, você acertou e errou, caiu e levantou. Cada erro foi uma lição, e cada lição te trouxe até aqui.</p><p class="story">Viver não é acertar sempre. É aprender a cada volta da roda.</p><h2 style="color:var(--gold)">Você quer reviver todas elas novamente?</h2><div class="btns"><button data-go="reviver">Sim, reviver as 12 vidas</button><button class="alt" data-go="paz">Não, descansar em paz</button></div>`;end=null}
+    else if(last)end=`<h2>Mais uma volta</h2><p>A última lição ficou pendente. Viva Peixes de novo e escolha com mais sabedoria para fechar a roda.</p>`;
+    else{end=`<h2>${ok?'Uma vida bem vivida':'Uma vida com lições pendentes'}</h2><p>Vidas concluídas: <b>${nd} de 11</b>. ${nd>=11?'Peixes, a última reencarnação, foi desbloqueado!':'Peixes só abre depois das outras 11.'}</p>`;if(nx>=0)btn=`<button data-s="${nx}">Renascer em ${S[nx].n}</button>`}
+    if(end!==null)P.innerHTML=`<span class="tag">Karma desta vida: ${life()} de 8</span>${end}<div class="btns">${btn}<button class="${btn?'alt':''}" data-go="start">Viver de novo</button><button class="alt" data-go="escolher">Escolher outra vida</button><button class="alt" data-go="conq">Conquistas</button></div>`}
+  if(v==='conq'){const a=achOf(),n=ACH.filter(x=>a[x[0]]).length;
+    P.innerHTML=`<h2>Conquistas</h2><p class="mut">${n} de ${ACH.length} desbloqueadas</p><ul class="achs">${ACH.map(x=>{const on=!!a[x[0]],sk=SKINS.find(k=>k.req===x[0]);return`<li class="${on?'on':''}"><span class="medal">${on?'★':'?'}</span><span><b>${x[1]}</b><small>${x[2]}${sk?` Libera a skin "${sk.n}".`:''}</small></span></li>`}).join('')}</ul><div class="btns"><button data-go="vida">Voltar</button><button class="alt" data-go="skins">Skins</button></div>`}
+  if(v==='skins'){const a=achOf(),cur=(st.user.skin||'classica');
+    P.innerHTML=`<h2>Skins</h2><p class="mut">Escolha a roupa do seu personagem. As mais raras são liberadas por conquistas.</p><div class="skins">${SKINS.map(k=>{const lk=k.req&&!a[k.req];return`<button class="skin${k.id===cur?' me':''}" data-skin="${k.id}"${lk?' disabled':''}><canvas width="96" height="112" data-pv="${k.id}"></canvas><b>${k.n}</b><small>${lk?`Bloqueada: conquista "${ACH.find(x=>x[0]===k.req)[1]}"`:k.d}</small></button>`}).join('')}</div><div class="btns"><button data-go="vida">Voltar</button><button class="alt" data-go="conq">Conquistas</button></div>`}
+  P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  P.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{st.user.skin=b.dataset.skin;saveUser();render()});
+  P.querySelectorAll('[data-pv]').forEach(cv=>{const d=window.devicePixelRatio||1,w=96,h=112;cv.style.width=w+'px';cv.style.height=h+'px';cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.scale(d,d);doll(c,w/2,h-6,84,[0,1],0,false,PAL(S[Math.max(0,st.sign)].el,cv.dataset.pv),false)});
+  P.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pick(+b.dataset.s));
+  P.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.res=b.dataset.c;st.karma+=st.res==='b'?2:1;go('res')});
+  const f=document.getElementById('f');if(f)f.onsubmit=submit;
+  if(v==='play')hud();
+}
+function go(v){
+  if(v==='sair'){st={view:'home',user:null,sign:-1,k:0,karma:0,res:null};turns=0;WB.classList.add('idle');wheel();lives(-1)}
+  else if(v==='start'){grant('primeira');const s=S[st.sign],j=J[s.id];st.k=0;st.karma=0;held=null;st.dlg=null;st.g={x:4,y:5,px:4,py:5,dir:[0,1],en:5,co:0,ha:0,ob:0,tip:0,met:false,lastRes:null,q:0,qs:0,bonus:0,rush:false,msg:s.dia.replace('{n}',st.user.nome.split(' ')[0])+` Procure ${ART[s.id]} ${j.m.toLowerCase()}: é a pessoa com o "!" perto das Aulas.`};st.cs=0;st.ct0=performance.now();M.cry();st.view='cine'}
+  else if(v==='cnext'){if(st.cs<3){st.cs++;st.ct0=performance.now();M.chime()}else st.view='play'}
+  else if(v==='cskip')st.view='play';
+  else if(v==='reviver'){grant('reviver');st.user.done={};saveUser();st.g=null;st.room=null;pick(signOf(st.user.nasc));return}
+  else if(v==='paz'){st.view='paz'}
+  else if(v==='next'){if(st.g)st.g.lastRes=st.res;if(st.k<2){st.k++;st.view='play'}else{markDone();st.room=null;st.ct0=performance.now();st.view='ending';if(life()>=6)M.applause();else M.chime()}}
+  else st.view=v;
+  render();P.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+const doneOf=()=>st.user?(st.user.done||(st.user.done={})):{};
+const nDone=()=>Object.keys(doneOf()).filter(k=>k!=='pei').length;
+const locked=i=>S[i].id==='pei'&&nDone()<11;
+function saveUser(){const us=load();if(st.user){us[st.user.email]=st.user;save(us)}}
+function markDone(){const id=S[st.sign].id,ok=life()>=6;
+  grant(st.g&&st.g.path==='self'?'autodidata':'mentor');grant(ok?'sucesso':'comum');if(life()>=8)grant('perfeito');
+  if(id==='pei'&&ok)grant('zerou');
+  if(id==='pei'&&!ok)return;
+  setTimeout(()=>{if(nDone()>=6)grant('meia');if(nDone()>=11)grant('peixes');if(new Set(Object.keys(doneOf()).map(k=>S.find(x=>x.id===k).el)).size>=4)grant('elementos')},0);const d=doneOf();d[id]=Math.max(d[id]||0,life());saveUser();lives(st.sign)}
+function nextLife(i){for(let k=1;k<=12;k++){const j=(i+k)%12;if(doneOf()[S[j].id]==null&&!locked(j))return j}return -1}
+function sceneFor(){const v=st.view;if(v==='cine')return'cine';if(v==='ending')return life()>=6?'sucesso':'comum';if(['play','prova','res'].includes(v)&&st.g)return st.room?({m:'aula',p:'pratica',o:'trabalho',c:'casa'})[st.room]:'map';return'menu'}
+function pick(i){st.sign=i;M.el(S[i].el);M.key([0,2,4,-3,5,-2,1,3,-4,-1,6,-5][i]);spinTo(i);lives(i);go('vida')}
+function enter(u){st.user=u;pick(signOf(u.nasc))}
+function submit(e){
+  e.preventDefault();const val=id=>document.getElementById(id).value.trim(),E=document.getElementById('e');
+  const users=load(),email=val('email').toLowerCase();
+  if(st.view==='cad'){
+    const nasc=val('nasc');
+    if(!nasc||nasc>new Date().toLocaleDateString('sv')){E.textContent='Informe uma data de nascimento válida.';return}
+    if(users[email]){E.textContent='Este e-mail já tem conta. Use "Entrar".';return}
+    if(val('senha')!==val('senha2')){E.textContent='As senhas não são iguais. Digite de novo.';return}
+    const sx=document.querySelector('input[name=sexo]:checked');
+    const u={nome:val('nome'),email,nasc,senha:val('senha'),sexo:sx?sx.value:'m',skin:'classica',ach:{}};users[email]=u;save(users);enter(u);
+  }else{
+    const u=users[email];
+    if(!u||u.senha!==val('senha')){E.textContent='E-mail ou senha incorretos.';return}
+    enter(u);
+  }
+}
+const M=(()=>{
+  let ctx,out,dl,fb,on=false,want=true,timer=null,next=0,step=0,lastBar=-1;
+  const MODES={'Fogo':{s:.75,o:0,fb:.35},'Terra':{s:1.5,o:-12,fb:.3},'Ar':{s:1,o:12,fb:.4},'Água':{s:1.25,o:0,fb:.45}};
+  const MEL=[69,null,67,65,null,null,64,62,null,65,64,null,61,null,null,null];
+  let mode=MODES['Água'];
+  const PROG=[[50,53,57],[46,50,53],[43,46,50],[45,49,52]];
+  const hz=m=>440*2**((m-69)/12),B=document.getElementById('mus');
+  try{want=localStorage.getItem('r12v_music')!=='0'}catch(e){}
+  function init(){
+    ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=0;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;
+    dl=ctx.createDelay(1);dl.delayTime.value=Math.min(.9,mode.s*1.5);fb=ctx.createGain();fb.gain.value=mode.fb;
+    const rv=ctx.createConvolver(),len=ctx.sampleRate*4,ir=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}rv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.6;lp.connect(rv);rv.connect(wet);wet.connect(out);
+    lp.connect(out);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(out);out.connect(ctx.destination);out.inp=lp;
+  }
+  function note(f,t,d,v,w,a,dt=0){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=w;o.frequency.value=f;o.detune.value=dt;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(out.inp);o.start(t);o.stop(t+d+.05);
+  }
+  const SC={
+    menu:{b:6,s:1,p:[[50,53,57],[46,50,53],[43,46,50],[45,49,52]],m:[69,0,67,65,0,0,64,62,0,65,64,0,61,0,0,0],pad:'sawtooth',lw:'triangle'},
+    cine:{b:7,s:1.4,p:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],m:[62,0,65,0,69,0,67,0,65,0,64,0],pad:'sawtooth',lw:'sine'},
+    map:{b:4,s:.5,p:[[48,52,55],[43,47,50],[45,48,52],[41,45,48]],m:[72,0,76,79,0,76,74,0,72,0,74,76,0,0,67,0],pad:'triangle',lw:'triangle'},
+    aula:{b:5,s:.833,p:[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]],m:[69,0,72,0,71,0,67,0,69,0,0,0],pad:'sine',lw:'sine'},
+    pratica:{b:3,s:.25,p:[[45,48,52],[41,45,48],[48,52,55],[43,47,50]],m:'arp',pad:'triangle',lw:'triangle'},
+    trabalho:{b:4,s:.5,p:[[40,43,47],[36,40,43],[38,42,45],[35,39,42]],m:[64,0,0,67,0,0,66,0,64,0,0,62,0,0,59,0],pad:'sawtooth',lw:'triangle',pulse:1},
+    casa:{b:6,s:1,p:[[43,47,50],[48,52,55],[40,43,47],[38,42,45]],m:[71,0,74,0,72,0,71,69,0,67,0,0],pad:'sine',lw:'sine'},
+    sucesso:{b:3,s:.375,p:[[50,54,57],[43,47,50],[45,49,52],[50,54,57]],m:[74,0,78,81,0,78,76,0,74,76,78,0,81,0,0,0],pad:'sawtooth',lw:'triangle',pulse:1},
+    comum:{b:8,s:2,p:[[45,48,52],[41,45,48],[43,47,50],[40,43,47]],m:[64,0,0,60,0,0],pad:'sine',lw:'sine'}
+  };
+  let cur='menu',K=0,t0s=0;
+  function tick(){
+    const sc=SC[cur];
+    while(next<ctx.currentTime+.3){
+      const bar=Math.floor((next-t0s)/sc.b),ch=sc.p[((bar%4)+4)%4].map(m=>m+K);
+      if(bar!==lastBar){lastBar=bar;const pw=sc.pad==='sawtooth'?.03:.055,at=Math.min(2.2,sc.b*.35);ch.forEach(m=>{note(hz(m),next,sc.b+.8,pw,sc.pad,at,-7);note(hz(m),next,sc.b+.8,pw,sc.pad,at,7)});note(hz(ch[0]-12),next,sc.b+.2,.12,'sine',.6)}
+      let mm=sc.m==='arp'?ch[step%ch.length]+12:sc.m[step%sc.m.length];
+      if(mm){if(sc.m!=='arp')mm+=K;note(hz(mm+mode.o),next,sc.s*3,.08,sc.lw,.02)}
+      if(sc.pulse&&step%2===0)note(hz(ch[0]-12),next,sc.s*1.5,.09,'triangle',.01);
+      next+=sc.s;step++;
+    }
+  }
+  function scene(n){if(n===cur||!SC[n])return;cur=n;if(ctx){const now=ctx.currentTime;t0s=Math.max(next,now);lastBar=-1;step=0;if(on){out.gain.cancelScheduledValues(now);out.gain.setValueAtTime(out.gain.value,now);out.gain.linearRampToValueAtTime(.2,now+.25);out.gain.linearRampToValueAtTime(1,now+1.4)}}}
+  function ui(){B.setAttribute('aria-pressed',on);B.textContent=on?'♪ Desligar música':'♪ Ligar música'}
+  let el;
+  function unlock(){try{if(!el){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);el=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));el.loop=true}el.play().catch(()=>{})}catch(e){}}
+  function start(){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    try{if(!ctx)init();unlock();ctx.resume().then(()=>{if(ctx.state!=='running')stop()}).catch(()=>stop())}catch(e){B.hidden=true;return}
+    out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(1,ctx.currentTime,.8);
+    next=ctx.currentTime+.1;lastBar=-1;if(!timer)timer=setInterval(tick,100);on=true;ui();
+  }
+  function stop(){if(ctx){out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(0,ctx.currentTime,.3)}clearInterval(timer);timer=null;on=false;ui()}
+  B.onclick=()=>{on?stop():start();want=on;try{localStorage.setItem('r12v_music',on?'1':'0')}catch(e){}};
+  const evs=['click','keydown','touchend'],first=e=>{if(e.target===B)return;evs.forEach(t=>document.removeEventListener(t,first,true));if(want&&!on)start()};
+  evs.forEach(t=>document.addEventListener(t,first,true));
+  function cry(){
+    if(!ctx||!on)return;const t0=ctx.currentTime+.15;
+    for(let i=0;i<3;i++){const t=t0+i*1.05,o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),lf=ctx.createOscillator(),lfg=ctx.createGain();
+      o.type='sawtooth';o.frequency.setValueAtTime(390,t);o.frequency.linearRampToValueAtTime(540,t+.22);o.frequency.linearRampToValueAtTime(340,t+.8);
+      lf.frequency.value=7;lfg.gain.value=16;lf.connect(lfg);lfg.connect(o.frequency);
+      f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(950,t);f.frequency.linearRampToValueAtTime(1500,t+.22);f.frequency.linearRampToValueAtTime(800,t+.8);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.07);g.gain.linearRampToValueAtTime(.22,t+.6);g.gain.linearRampToValueAtTime(0,t+.85);
+      o.connect(f);f.connect(g);g.connect(out);o.start(t);lf.start(t);o.stop(t+.9);lf.stop(t+.9)}
+  }
+  function chime(){
+    if(!ctx||!on)return;const t=ctx.currentTime+.05;
+    for(const[fq,v]of[[880,.12],[1320,.07],[1760,.04]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);o.connect(g);g.connect(out.inp);o.start(t);o.stop(t+2.3)}
+  }
+  function applause(){
+    if(!ctx||!on)return;const t0=ctx.currentTime+.1,len=ctx.sampleRate*.06,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/len*6);
+    for(let i=0;i<260;i++){const t=t0+Math.random()*3.6*Math.sqrt(Math.random()),src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=900+Math.random()*1800;f.Q.value=1.2;const fade=Math.max(0,1-(t-t0)/3.8);g.gain.value=.25*fade*(.5+Math.random()*.5);src.connect(f);f.connect(g);g.connect(out);src.start(t)}
+  }
+  return{cry,chime,applause,scene,key(k){K=k},el(n){mode=MODES[n]||mode;if(dl){fb.gain.value=mode.fb;dl.delayTime.value=Math.min(.9,mode.s*1.5)}}};
+})();
+const HIST={
+ ari:['{n} nasceu numa madrugada de tempestade, na noite em que um incêndio tomou o mercado da cidade. A mãe conta que você não chorou: ficou olhando as luzes das sirenes pela janela.','Aos dez anos, você viu seu avô passar mal no meio da rua. Enquanto todos travaram, uma médica correu e salvou a vida dele em minutos. Naquele dia você decidiu: queria ser a pessoa que corre quando todo mundo para.','Formado(a) em Medicina, você chega ao pronto-socorro mais movimentado da cidade. Sua missão é fazer 3 cirurgias que salvem vidas e provar que coragem e cuidado andam juntos.'],
+ tou:['{n} nasceu numa casa simples no Agreste, num ano de chuva boa. O primeiro cheiro que sentiu foi o de terra molhada.','Criança, você passava as tardes com a avó na horta. Ela dizia que planta não gosta de pressa. Você adorava ver uma semente pequena virar comida na mesa de todo mundo, e foi aí que se apaixonou pela terra.','Formado(a) em Agronomia, você volta para a sua região para cuidar de uma grande fazenda e ajudar os pequenos produtores. Sua missão é fazer 3 colheitas sem maltratar a terra que te criou.'],
+ gem:['{n} nasceu falando, brinca a família: chorou alto na maternidade e não parou mais. O rádio da cozinha, sempre ligado, foi o seu primeiro companheiro.','Na escola, você fazia o jornalzinho da turma e entrevistava até o porteiro. Descobriu que toda pessoa tem uma história, e que contar a verdade pode mudar uma cidade inteira.','Formado(a) em Jornalismo, você entra na redação de um portal de notícias. Sua missão é publicar 3 reportagens verdadeiras, mesmo quando a mentira correr mais rápido.'],
+ can:['{n} nasceu numa noite de lua cheia, numa família grande e barulhenta. Desde bebê, acalmava os primos só de segurar a mão deles.','Quando sua mãe ficou internada, foi uma enfermeira quem a fez sorrir de novo. Você percebeu que cuidar é um tipo de magia que não aparece em nenhum exame, e quis aprender essa magia.','Formado(a) em Enfermagem, você assume a ala de pediatria de um hospital. Sua missão é recuperar 3 pacientes e lembrar que quem cuida também precisa se cuidar.'],
+ leo:['{n} nasceu num domingo de sol, ao meio-dia em ponto. A família diz que você já chegou querendo ser o centro das atenções.','Seu pai tinha uma pequena mercearia e quase faliu por não entender as próprias contas. Com doze anos, você organizou o caderno de fiado e salvou o negócio. Descobriu que os números também protegem as pessoas.','Formado(a) em Ciências Contábeis, você abre seu próprio escritório. Sua missão é entregar 3 balanços corretos e brilhar pela honestidade, nunca pelo atalho.'],
+ vir:['{n} nasceu no fim do verão, no minuto exato que o médico tinha previsto. Até para nascer você foi pontual.','Aos oito anos, ganhou um microscópio de brinquedo e passou meses olhando gotas de água, folhas e fios de cabelo. Para você, os detalhes contavam segredos que ninguém mais via.','Formado(a) em Biomedicina, você trabalha num laboratório de análises clínicas. Sua missão é liberar 3 laudos que ajudem a salvar vidas, sem deixar o perfeccionismo atrasar o que é urgente.'],
+ lib:['{n} nasceu no equinócio de setembro, o dia em que o dia e a noite têm o mesmo tamanho. A balança da vida começou equilibrada.','Na infância, era você quem resolvia as brigas do futebol na rua. Quando viu um vizinho perder a casa por não ter quem o defendesse, prometeu a si mesmo(a) estudar as leis.','Formado(a) em Direito, você abre um escritório no centro da cidade. Sua missão é vencer 3 audiências de forma justa, buscando o equilíbrio para os dois lados.'],
+ esc:['{n} nasceu numa noite fria de outubro, de olhos bem abertos. A parteira disse que nunca tinha visto um bebê olhar tão fundo.','Adolescente, você era a pessoa para quem todos contavam segredos. Quando um amigo passou por um momento muito difícil, você percebeu que só ouvir não bastava: queria saber como ajudar de verdade.','Formado(a) em Psicologia, você abre seu consultório. Sua missão é concluir 3 tratamentos e ajudar as pessoas a transformar o que guardam em silêncio.'],
+ sag:['{n} nasceu dentro de um ônibus, a caminho da maternidade. A família brinca que você já chegou viajando.','Seu tio caminhoneiro trazia postais de todo o Brasil, e você colava cada um num mapa na parede. Uma professora te mostrou que o mundo inteiro cabe numa aula, e você nunca mais esqueceu.','Formado(a) em Geografia, você vai ensinar numa escola do interior. Sua missão é dar 3 aulas marcantes que façam seus alunos enxergarem o mundo além da cidade.'],
+ cap:['{n} nasceu no inverno, numa casa que seu avô pedreiro tinha construído tijolo por tijolo.','Nas férias, você ia para a obra com ele, carregando baldes e fazendo perguntas. Quando uma ponte velha caiu e isolou um bairro inteiro, você decidiu construir coisas que nunca caem.','Formado(a) em Engenharia Civil, você assume a obra de uma ponte. Sua missão é erguer 3 estruturas seguras, mesmo quando o prazo apertar.'],
+ aqu:['{n} nasceu numa noite em que a energia do bairro caiu e voltou do nada. Os pais dizem que você chegou junto com a eletricidade.','Aos onze anos, você desmontou o computador velho da casa e montou de novo, funcionando. Aos quinze, criou um aplicativo para a escola organizar caronas. Programar virou o seu jeito de mudar o mundo.','Formado(a) em Análise e Desenvolvimento de Sistemas, você trabalha num aplicativo de educação. Sua missão é lançar 3 versões que cheguem a quem mais precisa.'],
+ pei:['{n} nasceu ao som da chuva, numa madrugada de fevereiro. Esta é a sua última vida, e sua alma chegou cansada, mas cheia de lembranças.','Criança, você ficava em silêncio sempre que alguém tocava violão. A música era calma como o mar e dizia coisas que você não sabia explicar com palavras. Ouvindo uma melodia, parecia que você se lembrava de onze vidas inteiras.','Formado(a) em Música, você toca num pequeno bar em Recife. Sua missão é compor 3 músicas que contem tudo o que sua alma viveu, e então se libertar da roda.']
+};
+const J={
+ ari:{g:'Fazer 3 cirurgias',m:'Cirurgiã-chefe',t:['anatomia do tórax','suturas de emergência','o protocolo de trauma','como controlar hemorragias'],p:['Sala de simulação','Treinar no simulador'],o:['Centro cirúrgico','Fazer uma cirurgia'],it:'Cirurgias'},
+ tou:{g:'Fazer 3 colheitas',m:'Professor de Agronomia',t:['análise de solo','irrigação por gotejamento','controle biológico de pragas','rotação de culturas'],p:['Viveiro de mudas','Cuidar das mudas'],o:['Lavoura','Fazer uma colheita'],it:'Colheitas'},
+ gem:{g:'Publicar 3 reportagens',m:'Editora-chefe',t:['lead e pirâmide invertida','checagem de fatos','como fazer uma boa entrevista','ética no jornalismo'],p:['Redação','Escrever rascunhos'],o:['Estúdio de TV','Publicar uma reportagem'],it:'Reportagens'},
+ can:{g:'Recuperar 3 pacientes',m:'Enfermeira-chefe',t:['sinais vitais','administração de medicamentos','acolhimento de pacientes','cuidados com crianças'],p:['Laboratório de práticas','Treinar procedimentos'],o:['Ala de pediatria','Cuidar de um paciente'],it:'Pacientes'},
+ leo:{g:'Entregar 3 balanços',m:'Professor de Contabilidade',t:['balanço patrimonial','DRE','imposto de renda','planejamento tributário'],p:['Mesa de trabalho','Lançar notas fiscais'],o:['Sala de reunião','Entregar um balanço'],it:'Balanços'},
+ vir:{g:'Liberar 3 laudos',m:'Professora de Biomedicina',t:['hematologia','microscopia','controle de qualidade','análises bioquímicas'],p:['Bancada do laboratório','Analisar amostras'],o:['Sala de laudos','Liberar um laudo'],it:'Laudos'},
+ lib:{g:'Vencer 3 audiências',m:'Professor de Direito',t:['a Constituição','o Código Civil','mediação de conflitos','como fazer uma petição'],p:['Biblioteca','Estudar processos'],o:['Tribunal','Fazer uma audiência'],it:'Audiências'},
+ esc:{g:'Concluir 3 tratamentos',m:'Supervisora clínica',t:['escuta ativa','terapia cognitivo-comportamental','ética e sigilo','como lidar com emoções difíceis'],p:['Grupo de estudos','Discutir casos'],o:['Consultório','Atender um paciente'],it:'Tratamentos'},
+ sag:{g:'Dar 3 aulas marcantes',m:'Professor de Geografia',t:['cartografia','clima e relevo','geopolítica','a geografia do Nordeste'],p:['Biblioteca de mapas','Preparar aulas'],o:['Sala de aula','Dar uma aula'],it:'Aulas'},
+ cap:{g:'Erguer 3 estruturas',m:'Engenheira sênior',t:['cálculo estrutural','resistência dos materiais','normas técnicas','concreto armado'],p:['Escritório de projetos','Desenhar projetos'],o:['Canteiro de obras','Erguer uma estrutura'],it:'Estruturas'},
+ aqu:{g:'Lançar 3 versões do app',m:'Professor de programação',t:['lógica de programação','banco de dados','APIs','segurança da informação'],p:['Computador','Programar exercícios'],o:['Servidor','Lançar uma versão'],it:'Versões'},
+ pei:{g:'Compor 3 músicas',m:'Professor de música',t:['escalas maiores e menores','harmonia e acordes','ritmo e compasso','como criar uma melodia'],p:['Sala de ensaio','Praticar no violão'],o:['Estúdio','Compor uma música'],it:'Músicas'}
+};
+const B={m:{x:1,y:1,w:3,h:2,d:[2,3]},p:{x:6,y:1,w:3,h:2,d:[7,3]},c:{x:1,y:6,w:3,h:2,d:[2,8]},o:{x:6,y:6,w:3,h:2,d:[7,8]}};
+const BC={m:'#f2c14e',p:'#4fc1c6',o:'#ff7a6b',c:'#b98cff'},BL={m:'Aulas',p:'Prática',o:'Trabalho',c:'Casa'};
+const TREES=[[0,0],[9,0],[3,0],[0,4],[9,5],[0,9],[9,9],[6,9]],NPC=[3,3];
+const PC={Fogo:'#ff7a6b',Terra:'#8bd17c',Ar:'#9fd8ff','Água':'#5fb3ff'};
+const GR={Fogo:['#6b3a2e','#744130'],Terra:['#3f6b3a','#45723f'],Ar:['#4a6f8c','#517795'],'Água':['#24506d','#295774']};
+const CV=document.getElementById('cv'),ACT=document.getElementById('act'),PAD=document.getElementById('pad');
+let held=null,raf=0;
+const blocked=(x,y)=>x<0||y<0||x>9||y>9||Object.values(B).some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||TREES.some(t=>t[0]===x&&t[1]===y)||(x===NPC[0]&&y===NPC[1]);
+const arrived=()=>{const g=st.g;return Math.abs(g.px-g.x)+Math.abs(g.py-g.y)<.06};
+const near=()=>{const g=st.g;return g&&Object.keys(B).find(k=>B[k].d[0]===g.x&&B[k].d[1]===g.y)};
+const ART={ari:'a',tou:'o',gem:'a',can:'a',leo:'o',vir:'a',lib:'o',esc:'a',sag:'o',cap:'a',aqu:'o',pei:'o'};
+const DLG={
+ ari:['No pronto-socorro, cada segundo conta. Mas pressa sem técnica mata.','Antes de operar, você vai estudar. Coragem a gente já sabe que você tem.','Primeira cirurgia salva. Lembra do seu avô? Hoje foi você quem correu.','Você está mais rápido e mais calmo. Esse é o equilíbrio de um cirurgião.'],
+ tou:['A terra ensina mais do que qualquer livro, mas o livro ajuda a entender a terra.','Vamos começar pelo solo. Planta boa nasce de chão bem cuidado.','Primeira colheita! Sua avó ia ficar orgulhosa.','Paciência, como ela dizia. A última colheita vem no tempo dela.'],
+ gem:['Notícia boa é notícia verdadeira. O resto é barulho.','Primeiro, aprenda a checar. Depois, a escrever bonito.','Sua primeira reportagem foi parar na capa, e sem nenhum erro!','Os leitores confiam em você agora. Essa confiança vale mais que qualquer furo.'],
+ can:['Cuidar é ciência e carinho ao mesmo tempo. Vou te ensinar as duas coisas.','Comece pelos sinais vitais. Eles contam como o paciente está antes dele falar.','A criança do leito 3 recebeu alta e deixou um desenho para você.','Eu sei que você está cansado. Lembre de se cuidar também.'],
+ leo:['Um bom contador não aparece nos holofotes, mas sem ele nenhuma empresa brilha.','Comece pelo básico: débito e crédito. Quem domina o básico nunca se perde.','Seu primeiro balanço ficou impecável. Os clientes já estão comentando.','O prazo do imposto está chegando. Respire, organize e confie no que aprendeu.'],
+ vir:['No laboratório, um detalhe errado muda uma vida. Um detalhe certo também.','Vamos começar pela hematologia. Cada célula conta uma história.','Seu primeiro laudo ajudou a descobrir uma doença cedo. Bom trabalho.','Perfeito é inimigo do pronto. Confie no seu olho treinado.'],
+ lib:['A lei é a balança. Você é a mão que a segura firme.','Comece pela Constituição. Tudo nasce dela.','Primeira audiência vencida, e com as duas partes satisfeitas. Isso é raro!','Decidir é difícil para quem vê os dois lados. É por isso que você é bom nisso.'],
+ esc:['Ouvir é fácil. Escutar de verdade é o que eu vou te ensinar.','Vamos começar pela escuta ativa. Às vezes, o silêncio diz mais que as palavras.','Seu primeiro paciente voltou a sorrir. Você mudou uma vida.','Cuide também do que esses casos despertam em você. Pedir supervisão não é fraqueza.'],
+ sag:['O mundo é grande, mas cabe numa sala de aula se o professor souber contar.','Vamos estudar cartografia. Um mapa é uma história desenhada.','Seus alunos mapearam o bairro inteiro! Até a feira entrou no mapa.','Ensinar é viajar levando os outros junto. Você já entendeu isso.'],
+ cap:['Uma estrutura forte começa no cálculo, não no cimento.','Vamos aos cálculos estruturais. Sem pressa: aqui o erro custa caro.','Primeira estrutura de pé, e aprovada na vistoria. Seu avô ia gostar de ver.','O prazo aperta, mas a ponte tem que durar cem anos, não seis meses.'],
+ aqu:['Código bom é aquele que outras pessoas conseguem entender.','Vamos começar pela lógica. A linguagem muda, a lógica fica.','Primeira versão no ar e sem bugs graves. Os alunos já estão usando!','Lembre: tecnologia boa é a que chega em quem mais precisa.'],
+ pei:['Dizem que quem chega a Peixes já viveu tudo. Agora é hora de transformar isso em música.','Toda música começa com uma escala. Vamos estudar juntos, um passo de cada vez.','Ouvi sua primeira música no bar. Senti o mar nela. Continue.','Falta só uma. A última música é sempre a mais difícil, porque é a mais verdadeira.']
+};
+const TALK=document.getElementById('talk'),DLGE=document.getElementById('dlg'),HINT=document.getElementById('hint'),PADST=document.getElementById('padst'),EXIT=document.getElementById('exit');
+const placeName=k=>{const j=J[S[st.sign].id];return({m:'Sala de aula',p:j.p[0],o:j.o[0],c:'Sua casa'})[k]};
+const canTalkNow=()=>{const g=st.g;return !!(g&&g.met&&!st.dlg&&st.view==='play'&&(st.room==='m'||(!st.room&&nearNPC())))};
+function leave(){if(!st.room||st.dlg)return;const g=st.g;g.msg='Você saiu: '+placeName(st.room)+'.';st.room=null;st.fx=null;hud()}
+function bAct(){if(st.dlg&&st.dlg.ch)choose(1);else if(st.dlg)advDlg();else if(canTalkNow())talk();else if(st.room==='c'&&st.g.path==='self')rest();else if(st.room)leave()}
+function wrapText(c,txt,maxW){const w=txt.split(' '),L=[];let line='';for(const x of w){const t=line?line+' '+x:x;if(c.measureText(t).width>maxW&&line){L.push(line);line=x}else line=t}if(line)L.push(line);return L}
+const ENDS={
+ ari:['Chefe do maior pronto-socorro do estado','Suas mãos salvaram milhares de vidas. Hoje, jovens médicos fazem fila para aprender com você.'],
+ tou:['Referência da agricultura no Nordeste','Suas técnicas fizeram o Agreste florescer. Pequenos produtores de todo o país visitam a sua fazenda.'],
+ gem:['Prêmio nacional de jornalismo','Suas reportagens mudaram leis e salvaram pessoas. Quando você fala, o país inteiro escuta.'],
+ can:['Enfermeiro(a) homenageado(a) pelo hospital','A ala de pediatria ganhou o seu nome. Centenas de crianças cresceram lembrando do seu cuidado.'],
+ leo:['Prêmio Contador do Ano','Seu escritório virou o mais respeitado da região. Empresas inteiras confiam no seu nome.'],
+ vir:['Uma descoberta científica com o seu nome','Um detalhe que só você viu virou um novo exame, usado em hospitais do mundo todo.'],
+ lib:['Juiz(a) respeitado(a) em todo o país','Suas decisões viraram exemplo de justiça. Até quem perde uma causa sai sentindo que foi ouvido.'],
+ esc:['Uma clínica cheia de vidas transformadas','Você abriu sua própria clínica e ajudou milhares de pessoas a reencontrar a paz.'],
+ sag:['Professor(a) do ano','Seus alunos se espalharam pelo mundo, e todos levam um pedaço das suas aulas na bagagem.'],
+ cap:['A ponte que leva o seu nome','Sua ponte une dois bairros há décadas, firme como no primeiro dia. As crianças aprendem seu nome na escola.'],
+ aqu:['Um app usado em todo o país','Seu aplicativo chegou a milhões de estudantes. A tecnologia que você criou mudou o futuro de muita gente.'],
+ pei:['Um show para 50 mil pessoas','No último show da sua última vida, um estádio inteiro canta a música que você escreveu sobre as onze vidas anteriores.']
+};
+const ENDC={
+ ari:['Plantões cansativos num hospital pequeno','Você virou médico, mas a pressa e os atalhos te prenderam numa rotina que nunca mudou.'],
+ tou:['Uma roça que mal se sustenta','A terra deu pouco, e os vizinhos se afastaram. Você trabalha muito e colhe quase nada.'],
+ gem:['Um emprego qualquer numa redação','Sua palavra perdeu o valor. Você escreve notícias que ninguém lembra no dia seguinte.'],
+ can:['Uma carreira de cansaço','Você cuidou de todos, menos de si. Os anos passaram em plantões que ninguém agradeceu.'],
+ leo:['Um escritório sem brilho','Os clientes foram embora um por um. Você cuida de poucas contas, sempre com medo de ser pego.'],
+ vir:['Um laboratório parado no tempo','O perfeccionismo atrasou tudo. Você analisa amostras, mas nada do que faz chega a quem precisa.'],
+ lib:['Processos que nunca terminam','Você seguiu a lei, mas esqueceu das pessoas. As brigas que você não resolveu continuam até hoje.'],
+ esc:['Um consultório vazio','A confiança dos pacientes se perdeu. Você guarda segredos, mas ninguém mais te procura.'],
+ sag:['Viagens sem raiz','Você conheceu muitos lugares, mas nenhum aluno lembra do seu nome.'],
+ cap:['Obras que precisam de reforma','Os prazos venceram a qualidade. Suas construções vivem cheias de rachaduras.'],
+ aqu:['Um emprego qualquer em TI','Sua grande ideia ficou numa gaveta. Você programa sistemas que ninguém nota.'],
+ pei:['Um bar vazio numa noite de chuva','Você toca para meia dúzia de pessoas distraídas. A música da sua alma nunca foi ouvida.']
+};
+function drawEnding(c,T,ox,oy,ts){
+  const s=S[st.sign],ok=life()>=6,W=T*10,u=W/100,t=ts-st.ct0,P1=PAL(s.el);
+  c.save();c.beginPath();c.rect(ox,oy,W,W);c.clip();c.translate(ox,oy);c.lineJoin='round';
+  let sd=9;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  if(ok){
+    c.fillStyle=lg(c,0,0,0,W,'#1b1050','#3a1660');c.fillRect(0,0,W,W);
+    for(let i=0;i<4;i++){const bx=(15+i*23)*u,sw=Math.sin(t/900+i*1.7)*14*u,g2=c.createLinearGradient(bx,0,bx+sw,62*u);g2.addColorStop(0,'rgba(255,240,190,.45)');g2.addColorStop(1,'rgba(255,240,190,0)');c.fillStyle=g2;c.beginPath();c.moveTo(bx-1.5*u,0);c.lineTo(bx+1.5*u,0);c.lineTo(bx+sw+12*u,62*u);c.lineTo(bx+sw-12*u,62*u);c.closePath();c.fill()}
+    c.fillStyle=lg(c,0,52*u,0,66*u,'#5a3a6a','#2a1a3a');c.fillRect(8*u,52*u,84*u,12*u);c.fillStyle='#f2c14e';c.fillRect(8*u,52*u,84*u,.8*u);
+    const sp=c.createRadialGradient(50*u,50*u,0,50*u,50*u,22*u);sp.addColorStop(0,'rgba(255,245,210,.5)');sp.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=sp;c.fillRect(0,0,W,W);
+    doll(c,46*u,60*u,22*u,[0,1],ts,true,P1,false);prop(c,s.id,58*u,60*u,2.2*u);
+    for(let row=0;row<6;row++){const y=(66+row*6.2)*u,cnt=16+row*2,sz=(1.8+row*.35)*u,col=`rgb(${30+row*8},${18+row*5},${50+row*9})`;
+      for(let i=0;i<cnt;i++){const x=(i+.5+(row%2)*.5)/cnt*W,jump=Math.max(0,Math.sin(t/180+i*1.3+row))*1.2*u;c.fillStyle=col;c.beginPath();c.arc(x,y-jump,sz,0,7);c.fill();c.fillRect(x-sz*1.1,y-jump+sz*.6,sz*2.2,sz*2.4);
+        if((i+row)%3===0){c.strokeStyle=col;c.lineWidth=sz*.6;c.beginPath();c.moveTo(x-sz,y-jump+sz);c.lineTo(x-sz*1.6,y-jump-sz*1.8-jump);c.stroke()}
+        if((i*7+row)%9===0){c.fillStyle=`rgba(255,240,170,${.5+.5*Math.sin(t/120+i)})`;c.beginPath();c.arc(x+sz*1.4,y-jump-sz*2.2,sz*.35,0,7);c.fill()}}}
+    for(let i=0;i<50;i++){const x=rnd()*W,y=(rnd()*W+t*(.03+rnd()*.04)*u)%(62*u);c.save();c.translate(x+Math.sin(t/400+i)*2*u,y);c.rotate(t/300+i);c.fillStyle=['#f2c14e','#ff7a6b','#9fd8ff','#8bd17c','#ffffff'][i%5];c.fillRect(-.6*u,-.3*u,1.2*u,.6*u);c.restore()}
+    if(s.id==='pei'){c.fillStyle='rgba(255,255,255,.85)';c.font=`${Math.round(4*u)}px serif`;c.textAlign='center';for(let i=0;i<6;i++){const k2=((t/2200)+i/6)%1;c.globalAlpha=1-k2;c.fillText(i%2?'♪':'♫',(38+i*5)*u+Math.sin(t/500+i)*3*u,(44-k2*30)*u)}c.globalAlpha=1}
+  }else{
+    c.fillStyle=lg(c,0,0,0,62*u,'#4e5466','#3a3f4e');c.fillRect(0,0,W,62*u);c.fillStyle=lg(c,0,62*u,0,W,'#5a4a3e','#3a2f28');c.fillRect(0,62*u,W,38*u);
+    c.fillStyle='#2a2f3e';c.fillRect(62*u,12*u,26*u,24*u);c.strokeStyle='rgba(180,200,230,.5)';c.lineWidth=.3*u;for(let i=0;i<24;i++){const x=62*u+rnd()*26*u,y=12*u+((rnd()*24*u+t*.05*u)%(24*u));c.beginPath();c.moveTo(x,y);c.lineTo(x-.6*u,y+2.5*u);c.stroke()}
+    c.strokeStyle='#3a2a3e';c.lineWidth=.6*u;c.strokeRect(62*u,12*u,26*u,24*u);
+    const lamp=c.createRadialGradient(30*u,50*u,0,30*u,50*u,18*u);lamp.addColorStop(0,'rgba(255,220,150,.22)');lamp.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=lamp;c.fillRect(0,0,W,W);
+    c.lineWidth=.4*u;c.fillStyle='#6a5444';c.fillRect(24*u,74*u,1.2*u,10*u);c.fillRect(44*u,74*u,1.2*u,10*u);c.fillStyle='#7a6250';rr(c,21*u,70*u,27*u,4.5*u,u);c.fill();c.stroke();
+    prop(c,s.id,30*u,70.5*u,1.4*u);c.fillStyle='#d9d4c8';rr(c,38*u,67.6*u,3*u,3*u,.5*u);c.fill();
+    doll(c,62*u,88*u,22*u,[-1,0],ts,false,P1,false);
+    c.globalCompositeOperation='saturation';c.fillStyle='rgba(128,128,128,.75)';c.fillRect(0,0,W,W);c.globalCompositeOperation='source-over';
+    c.fillStyle='rgba(10,10,20,.25)';c.fillRect(0,0,W,W);
+  }
+  const ttl=ok?ENDS[s.id][0]:'Uma vida comum';c.font=`800 ${Math.round(3.4*u)}px "Nunito Sans",system-ui,sans-serif`;let fs=3.4*u;while(c.measureText(ttl).width>W*.86&&fs>8){fs-=1;c.font=`800 ${Math.round(fs)}px "Nunito Sans",system-ui,sans-serif`}
+  const tw=c.measureText(ttl).width;c.globalAlpha=Math.min(1,t/700);c.fillStyle=ok?'#f2c14e':'#d0ccd8';c.strokeStyle='#2a1a2e';c.lineWidth=.4*u;rr(c,W/2-tw/2-3*u,4*u,tw+6*u,fs+3.2*u,1.6*u);c.fill();c.stroke();c.fillStyle='#1a1240';c.textAlign='center';c.textBaseline='middle';c.fillText(ttl,W/2,4*u+(fs+3.2*u)/2);c.globalAlpha=1;
+  if(t<500){c.fillStyle=`rgba(255,255,255,${1-t/500})`;c.fillRect(0,0,W,W)}
+  c.restore();
+}
+function drawRoom(c,T,ox,oy,ts,k){
+  const s=S[st.sign],j=J[s.id],g=st.g,W=T*10,u=W/100,col=BC[k],fx=st.fx&&ts-st.fx.t0<1800&&st.fx.t0<=ts+50?st.fx:null,ft=fx?Math.max(0,(ts-fx.t0)/1800):0,P1=PAL(s.el);
+  c.save();c.beginPath();c.rect(ox,oy,W,W);c.clip();c.translate(ox,oy);c.lineJoin='round';
+  c.fillStyle=lg(c,0,0,0,62*u,shade(col,1.32),shade(col,1.02));c.fillRect(0,0,W,62*u);
+  c.fillStyle='rgba(255,255,255,.08)';for(let x=0;x<100;x+=8)c.fillRect(x*u,0,4*u,55*u);
+  c.fillStyle=shade(col,.72);c.fillRect(0,55*u,W,7*u);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,61.5*u,W,.8*u);
+  c.fillStyle=lg(c,0,62*u,0,W,'#c08a52','#7e5230');c.fillRect(0,62*u,W,38*u);
+  c.strokeStyle='rgba(60,30,10,.35)';c.lineWidth=.4*u;for(let y=62;y<100;y+=6){c.beginPath();c.moveTo(0,y*u);c.lineTo(W,y*u);c.stroke();for(let x=((y/6)%2)*10;x<100;x+=20){c.beginPath();c.moveTo(x*u,y*u);c.lineTo(x*u,(y+6)*u);c.stroke()}}
+  c.strokeStyle='#3a2a3e';c.lineWidth=.4*u;
+  const win=(x,y,w,h)=>{c.fillStyle='#6b4226';rr(c,(x-1)*u,(y-1)*u,(w+2)*u,(h+2)*u,u);c.fill();c.fillStyle=lg(c,0,y*u,0,(y+h)*u,'#8fd0ff','#e2f4ff');c.fillRect(x*u,y*u,w*u,h*u);c.fillStyle='#6b4226';c.fillRect((x+w/2-.4)*u,y*u,.8*u,h*u);c.fillRect(x*u,(y+h/2-.4)*u,w*u,.8*u);c.fillStyle=shade(col,.8);c.fillRect((x-3)*u,(y-2)*u,3*u,(h+6)*u);c.fillRect((x+w)*u,(y-2)*u,3*u,(h+6)*u)};
+  let px=32*u,py=90*u,pd=[1,0],show=true;
+  if(k==='c'){
+    win(8,14,18,20);
+    c.fillStyle='#8a5a32';rr(c,36*u,14*u,14*u,12*u,u);c.fill();c.fillStyle='#24204a';c.fillRect(37.5*u,15.5*u,11*u,9*u);c.fillStyle='#f2c14e';c.font=`${Math.round(6*u)}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(s.sy+'︎',43*u,20.5*u);
+    c.fillStyle=shade(PC[s.el],.85);c.beginPath();c.ellipse(32*u,84*u,22*u,7*u,0,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=.6*u;c.beginPath();c.ellipse(32*u,84*u,19*u,5.5*u,0,0,7);c.stroke();
+    c.strokeStyle='#3a2a3e';c.lineWidth=.4*u;
+    const lamp=c.createRadialGradient(56.5*u,46*u,0,56.5*u,46*u,16*u);lamp.addColorStop(0,'rgba(255,230,150,.55)');lamp.addColorStop(1,'rgba(255,230,150,0)');c.fillStyle=lamp;c.fillRect(38*u,28*u,38*u,36*u);
+    c.fillStyle='#8a5a32';rr(c,52*u,58*u,9*u,12*u,u);c.fill();c.stroke();c.fillStyle='#5a3a22';c.fillRect(56*u,51*u,u,7*u);
+    c.fillStyle='#f2c14e';c.beginPath();c.moveTo(53*u,52*u);c.lineTo(60*u,52*u);c.lineTo(58.5*u,45.5*u);c.lineTo(54.5*u,45.5*u);c.closePath();c.fill();c.stroke();
+    if(g.path==='self'){c.fillStyle='#7a4a2a';c.fillRect(6*u,72*u,1.2*u,9*u);c.fillRect(24*u,72*u,1.2*u,9*u);c.fillStyle='#9a6a3a';rr(c,4*u,68*u,23*u,4.5*u,u);c.fill();c.stroke();c.fillStyle='#fff8e6';c.beginPath();c.moveTo(8*u,68*u);c.lineTo(11.5*u,65.5*u);c.lineTo(15*u,67*u);c.lineTo(18.5*u,65.5*u);c.lineTo(22*u,68*u);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(15*u,67*u);c.lineTo(15*u,68*u);c.stroke();prop(c,s.id,24*u,68.3*u,1.1*u)}
+    c.fillStyle='#7a4a2a';rr(c,63*u,38*u,34*u,12*u,2*u);c.fill();c.stroke();
+    c.fillStyle='#8a5a32';rr(c,63*u,48*u,34*u,30*u,1.5*u);c.fill();c.stroke();
+    c.fillStyle='#fff8f0';rr(c,64.5*u,49*u,31*u,26*u,1.5*u);c.fill();
+    c.fillStyle='#ffffff';rr(c,67*u,50.5*u,26*u,7*u,3*u);c.fill();c.stroke();
+    if(fx&&fx.sleep){show=false;c.fillStyle='#f2c9a0';c.beginPath();c.arc(80*u,55*u,4*u,0,7);c.fill();c.stroke();c.fillStyle='#3a2416';c.beginPath();c.arc(80*u,54.4*u,4.3*u,Math.PI,0);c.fill();c.lineWidth=.35*u;c.beginPath();c.arc(78.4*u,55.6*u,.8*u,.1*Math.PI,.9*Math.PI);c.moveTo(82.4*u,55.6*u);c.arc(81.6*u,55.6*u,.8*u,.1*Math.PI,.9*Math.PI);c.stroke()}
+    c.lineWidth=.4*u;c.fillStyle=lg(c,0,58*u,0,76*u,shade(PC[s.el],1.15),shade(PC[s.el],.78));rr(c,64*u,58.5*u,32*u,17.5*u,2*u);c.fill();c.stroke();
+    c.strokeStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(64*u,62*u);c.lineTo(96*u,62*u);c.stroke();c.strokeStyle='#3a2a3e';
+    px=30*u;py=88*u;pd=[1,0];
+  }else if(k==='m'){
+    win(4,14,12,18);
+    c.fillStyle='#6b4226';rr(c,23*u,11*u,56*u,34*u,1.5*u);c.fill();c.fillStyle=lg(c,0,13*u,0,43*u,'#2f5a44','#22402f');c.fillRect(25*u,13*u,52*u,30*u);
+    c.fillStyle='rgba(255,255,255,.92)';c.font=`700 ${Math.round(3*u)}px "Nunito Sans",system-ui,sans-serif`;c.textAlign='left';c.textBaseline='top';c.fillText('Aula de hoje:',28*u,15.5*u);
+    c.font=`800 ${Math.round(3.8*u)}px "Nunito Sans",system-ui,sans-serif`;wrapText(c,j.t[g.tip%j.t.length],46*u).slice(0,2).forEach((l,i)=>c.fillText(l,28*u,(20+i*4.8)*u));
+    c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.35*u;
+    if(s.id==='pei'){for(let i=0;i<5;i++){c.beginPath();c.moveTo(28*u,(32+i*1.6)*u);c.lineTo(73*u,(32+i*1.6)*u);c.stroke()}c.fillStyle='rgba(255,255,255,.9)';[[34,38.4],[40,36.8],[46,35.2],[52,36.8],[58,34.4],[64,33.6]].forEach(([x,y])=>{c.beginPath();c.ellipse(x*u,y*u,1.1*u,.8*u,-.3,0,7);c.fill();c.beginPath();c.moveTo((x+1)*u,y*u);c.lineTo((x+1)*u,(y-5)*u);c.stroke()})}
+    else{c.beginPath();c.moveTo(30*u,40*u);c.lineTo(40*u,33*u);c.lineTo(50*u,37*u);c.lineTo(62*u,30*u);c.lineTo(72*u,34*u);c.stroke();c.beginPath();c.arc(66*u,37*u,3*u,0,7);c.stroke()}
+    c.strokeStyle='#3a2a3e';c.lineWidth=.4*u;c.fillStyle='#8a5a32';c.fillRect(23*u,45*u,56*u,1.6*u);
+    c.fillStyle='#7a4a2a';c.fillRect(41*u,74*u,1.4*u,10*u);c.fillRect(65*u,74*u,1.4*u,10*u);c.fillStyle='#9a6a3a';rr(c,38*u,70*u,31*u,4.5*u,u);c.fill();c.stroke();
+    prop(c,s.id,54*u,70.5*u,1.6*u);
+    doll(c,88*u,84*u,22*u,[-1,0],ts,false,PAL_M_OF(s.id),true);
+    px=28*u;py=94*u;pd=[0,-1];
+  }else if(k==='p'){
+    win(78,14,14,18);
+    c.fillStyle='#8a5a32';for(const y of[22,36]){rr(c,6*u,y*u,40*u,2*u,.5*u);c.fill();c.stroke();for(let i=0;i<9;i++){c.fillStyle=['#e8455c','#4fc1c6','#f2c14e','#8bd17c','#b98cff'][(i+y)%5];const h=(7+(i*37%5))*u;rr(c,(8+i*4.2)*u,y*u-h,3.4*u,h,.4*u);c.fill();c.stroke()}c.fillStyle='#8a5a32'}
+    c.fillStyle=shade(col,.85);rr(c,28*u,74*u,56*u,18*u,4*u);c.fill();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=.5*u;rr(c,30*u,76*u,52*u,14*u,3*u);c.stroke();c.strokeStyle='#3a2a3e';c.lineWidth=.4*u;
+    prop(c,s.id,64*u,86*u,3.4*u);
+    px=42*u;py=89*u;pd=[1,0];
+  }else{
+    const sp=c.createRadialGradient(56*u,30*u,0,56*u,30*u,44*u);sp.addColorStop(0,'rgba(255,245,210,.4)');sp.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=sp;c.fillRect(0,0,W,W);
+    for(const x of[10,24]){c.fillStyle='#8a5a32';rr(c,x*u,16*u,10*u,13*u,u);c.fill();c.stroke();c.fillStyle='#fff8e6';c.fillRect((x+1.2)*u,17.2*u,7.6*u,10.6*u);c.fillStyle='#c9a24a';c.beginPath();c.arc((x+5)*u,25*u,1.4*u,0,7);c.fill()}
+    c.fillStyle='#7a4a2a';c.fillRect(48*u,76*u,1.4*u,10*u);c.fillRect(68*u,76*u,1.4*u,10*u);c.fillStyle='#9a6a3a';rr(c,45*u,72*u,27*u,4.5*u,u);c.fill();c.stroke();
+    prop(c,s.id,58.5*u,72.5*u,2*u);
+    doll(c,84*u,88*u,22*u,[-1,0],ts,false,{P:'#4a4a6a',B:'#3a2416',C:'#9fd8ff',D:'#6aaed8',S:'#e8b48a',S2:'#ffd9b8',H:'#6b3f22'},false);
+    px=32*u;py=89*u;pd=[1,0];
+  }
+  if(show)doll(c,px,py,22*u,pd,ts,!!fx,P1,false);
+  if(fx&&!fx.sleep){c.globalAlpha=Math.max(0,1-ft);c.font=`900 ${Math.round(4*u)}px "Nunito Sans",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=.8*u;c.strokeStyle='#1a1240';c.strokeText(fx.txt,px,py-30*u-ft*10*u);c.fillStyle='#f2c14e';c.fillText(fx.txt,px,py-30*u-ft*10*u);
+    for(let i=0;i<7;i++){const a=i/7*6.28+ft*2,r=(8+ft*10)*u;c.fillStyle='#fff3b0';c.beginPath();c.arc(px+Math.cos(a)*r,py-14*u+Math.sin(a)*r*.6,.8*u,0,7);c.fill()}c.globalAlpha=1}
+  if(fx&&fx.sleep){c.fillStyle=`rgba(10,5,40,${.5*Math.sin(Math.PI*Math.min(1,ft))})`;c.fillRect(0,0,W,W);c.fillStyle='#fff';c.font=`800 ${Math.round(4.5*u)}px "Nunito Sans",system-ui,sans-serif`;c.textAlign='center';for(let z=0;z<3;z++){const zt=(ft*2+z/3)%1;c.globalAlpha=1-zt;c.fillText('Z',(86+z*3+zt*4)*u,(48-zt*14-z*2)*u)}c.globalAlpha=1}
+  c.font=`800 ${Math.round(3.4*u)}px "Nunito Sans",system-ui,sans-serif`;const nm=placeName(k),tw=c.measureText(nm).width;c.fillStyle='#fff8e6';c.strokeStyle='#3a2a3e';c.lineWidth=.4*u;rr(c,W/2-tw/2-3*u,3*u,tw+6*u,6.4*u,1.5*u);c.fill();c.stroke();c.fillStyle='#3a2a3e';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,W/2,6.2*u);
+  const vg=c.createRadialGradient(W/2,W/2,W*.4,W/2,W/2,W*.75);vg.addColorStop(0,'rgba(10,5,30,0)');vg.addColorStop(1,'rgba(10,5,30,.35)');c.fillStyle=vg;c.fillRect(0,0,W,W);
+  c.restore();
+}
+let padPrev=[],padHeld=null,padOn=false,padDir='';
+function focusMove(step){const els=[...P.querySelectorAll('button:not([disabled]),input')];if(!els.length)return;const i=els.indexOf(document.activeElement);els[(i<0?(step>0?-1:0):i)+step<0?els.length-1:((i<0?(step>0?-1:0):i)+step)%els.length].focus()}
+function pollPad(){
+  if(!padOn)return;
+  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);
+  if(gp){
+    const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),pr=i=>b(i)&&!padPrev[i],ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+    let d=null;if(b(12)||ay<-.5)d=[0,-1];else if(b(13)||ay>.5)d=[0,1];else if(b(14)||ax<-.5)d=[-1,0];else if(b(15)||ax>.5)d=[1,0];
+    const dk=d?d.join():'';
+    if(st.view==='play'){
+      if(dk!==padDir)padHeld=d;if(d&&dk!==padDir)move(d);
+      if(pr(0))doAct();
+      if(pr(1)||pr(2))bAct();
+      if(pr(3))leave();
+    }else{
+      padHeld=null;
+      if(d&&dk!==padDir)focusMove(d[1]||d[0]);
+      if(pr(0)){const a=document.activeElement;if(a&&P.contains(a)&&a.tagName==='BUTTON')a.click();else{const f=P.querySelector('button:not([disabled])');if(f)f.focus()}}
+    }
+    if(pr(9))document.getElementById('mus').click();
+    padPrev=gp.buttons.map(x=>x.pressed);padDir=dk;
+  }
+  requestAnimationFrame(pollPad);
+}
+addEventListener('gamepadconnected',()=>{PADST.hidden=false;if(!padOn){padOn=true;pollPad()}});
+addEventListener('gamepaddisconnected',()=>{if(![...(navigator.getGamepads?navigator.getGamepads():[])].some(Boolean)){padOn=false;padHeld=null;PADST.hidden=true}});
+let typer=0;
+function typeCap(text){const el=document.getElementById('cap');if(!el)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=text;return}let i=0;typer=setInterval(()=>{i+=2;el.textContent=text.slice(0,i);if(i>=text.length)clearInterval(typer)},28)}
+const nearNPC=()=>{const g=st.g;return g&&Math.abs(g.x-NPC[0])+Math.abs(g.y-NPC[1])===1};
+const mName=()=>{const id=S[st.sign].id;return ART[id]+' '+J[id].m.toLowerCase()};
+const QT=['A chegada','Primeira aula','O treino','A grande missão'];
+const QS={
+ pei:['O professor abre a porta da sala de aula. Há um piano antigo, partituras amareladas e cheiro de madeira. "Antes de compor, você precisa entender a linguagem da música."','Na sala de ensaio, seus dedos doem nas cordas do violão. Mas cada acorde que soa limpo parece uma lembrança voltando.','Você está pronto. No estúdio, um microfone espera por você. É hora de transformar onze vidas em três músicas.'],
+ leo:['O professor coloca na mesa um livro grosso de contabilidade. "Os números contam a história de uma empresa. Você vai aprender a ler essa história."','Na sua mesa de trabalho, uma pilha de notas fiscais te espera. Cada lançamento certo é um tijolo de confiança.','Os clientes chegaram. Três empresas precisam dos seus balanços, e o prazo é curto. É hora de brilhar.'],
+ ari:['A cirurgiã-chefe te leva até a sala de estudos: um esqueleto, livros de anatomia e um café frio. "Aqui ninguém opera sem saber onde está cada artéria."','No simulador, o boneco parece sangrar de verdade. Suas mãos tremem na primeira vez, mas ficam firmes na segunda.','A sirene toca. O centro cirúrgico está pronto, e três vidas dependem de você.'],
+ tou:['O professor te leva ao campo e pega um punhado de terra. "Cheire. A terra fala, você só precisa aprender a ouvir."','No viveiro, você cuida de cada muda como sua avó fazia. Algumas morrem, outras crescem fortes. Você aprende com as duas.','A estação chegou. A lavoura está pronta para três colheitas, se você souber cuidar dela.'],
+ gem:['A editora-chefe joga na mesa um jornal cheio de marcas de caneta vermelha. "Isso aqui está cheio de erros. Vamos aprender a não cometê-los."','Na redação, você escreve e reescreve. O primeiro texto vai para o lixo, o terceiro já parece notícia.','O telefone toca: três histórias importantes estão acontecendo na cidade. As pessoas precisam saber a verdade.'],
+ can:['A enfermeira-chefe te entrega um jaleco com seu nome bordado. "Agora você é responsável por vidas pequenas. Vamos estudar."','No laboratório de práticas, você treina até as mãos ficarem leves e seguras.','A ala de pediatria está cheia. Três crianças esperam por alguém que cuide delas como família.'],
+ vir:['A professora ajusta o microscópio para você. "Olhe com atenção. O que parece pequeno aqui pode ser enorme na vida de alguém."','Na bancada, você analisa amostra por amostra. Seus olhos aprendem a ver o que antes passava despercebido.','Chegam três casos urgentes. Os médicos precisam dos seus laudos, e precisam deles hoje.'],
+ lib:['O professor abre a Constituição sobre a mesa. "Toda justiça começa aqui. Vamos ler juntos."','Na biblioteca, você estuda processos antigos até de madrugada. Cada caso ensina como a balança pode pender para o lado errado.','Três clientes batem à sua porta, cada um com uma injustiça para resolver. O tribunal te espera.'],
+ esc:['A supervisora fecha a porta do consultório. "Tudo o que se fala aqui fica aqui. Essa é a primeira lição."','No grupo de estudos, você discute casos difíceis com os colegas e descobre que ninguém ajuda sozinho.','Três pessoas marcaram consulta. Cada uma carrega um segredo que precisa de cuidado.'],
+ sag:['O professor abre um mapa-múndi gigante no chão. "Escolha um lugar. Agora me conte a história dele."','Na biblioteca de mapas, você monta aulas com fotos, mapas e histórias das suas viagens.','O sinal toca. Trinta alunos esperam por três aulas que podem mudar o jeito deles de ver o mundo.'],
+ cap:['A engenheira sênior desenrola uma planta enorme. "Uma ponte é uma conta que precisa fechar. Vamos aos cálculos."','No escritório de projetos, você desenha, apaga e desenha de novo. A estrutura começa a ficar de pé no papel.','O canteiro está pronto. Três estruturas precisam ser erguidas, e cada uma tem que durar cem anos.'],
+ aqu:['O professor abre o terminal. "Toda grande ideia começa com um hello world."','No computador, você resolve exercício atrás de exercício. O código que não funcionava de manhã roda perfeitamente à noite.','O servidor está pronto. Três versões do app podem chegar a milhares de alunos. É hora de lançar.']
+};
+function objText(){const g=st.g,j=J[S[st.sign].id];return['Objetivo 1 de 4: encontre '+mName(),g.path==='self'?`Objetivo 2 de 4: estude sozinho em casa 3 vezes (${g.qs}/3)`:`Objetivo 2 de 4: estude 2 vezes com ${mName()} (${g.qs}/2)`,`Objetivo 3 de 4: ${j.p[1].toLowerCase()} ${g.rush?'1 vez':'2 vezes'} (${g.qs}/${g.rush?1:2})`,`Objetivo 4 de 4: ${j.g.toLowerCase()} (${g.ob}/3)`][g.q]}
+function startQ(q){const g=st.g,id=S[st.sign].id;g.q=q;g.qs=0;held=null;st.dlg={L:[q===1&&g.path==='self'?`Você decide aprender sozinho. Em casa, você estuda com ${SELF[id]}. Vai dar mais trabalho, mas o caminho será só seu.`:QS[id][q-1],'Novo objetivo: '+objText().replace(/^Objetivo \d de 4: /,'')+'.'],i:0,after:q===2?'train':q===3?'prep':null,name:`Capítulo ${q+1} de 4: ${QT[q]}`};g.msg='Capítulo '+(q+1)+': '+QT[q]+'.';M.chime();showDlg()}
+function talk(){
+  const g=st.g,s=S[st.sign],j=J[s.id],d=DLG[s.id],n=st.user.nome.split(' ')[0],L=[],fm=!g.met;
+  if(!g.met){L.push(`Então você é ${n}! Eu sou ${mName()} daqui. Estava esperando por você.`,d[0],`Sua grande missão vai ser: ${j.g.toLowerCase()}. Mas vamos com calma, um passo de cada vez.`);g.met=true;g.msg='Você encontrou '+mName()+'.'}
+  else{
+    if(g.lastRes)L.push('Fiquei sabendo da sua última escolha. Toda escolha tem consequência, e só no fim desta vida você vai entender o caminho que construiu.');
+    g.lastRes=null;
+    if(g.path==='self'&&!g.selfTalk){g.selfTalk=1;L.push('Soube que você escolheu aprender sozinho. Admiro essa coragem. Se precisar de mim, estarei aqui.')}
+    L.push(d[1+Math.min(g.ob,2)]);
+    if(g.q===1)L.push(g.path==='self'?'Estude em casa, do seu jeito. Depois me conte o que aprendeu.':'Vamos à sua primeira aula? É só entrar na sala e apertar "Estudar".');
+    else if(g.en<=1)L.push('Você parece exausto. Vá para casa descansar antes de continuar.');
+    else if(g.ha>=2)L.push(`Você já está pronto. Vá até "${j.o[0]}" e mostre o que aprendeu.`);
+    else if(g.co>=1)L.push(`Agora coloque em prática: vá até "${j.p[0]}".`);
+    else L.push('Quando quiser, é só estudar comigo.');
+  }
+  held=null;st.dlg={L,i:0,after:fm?'choice':null};showDlg();
+}
+const SELF={ari:'livros de anatomia emprestados e vídeos de cirurgias',tou:'experiências no quintal e livros da biblioteca rural',gem:'jornais antigos e um blog onde você escreve todo dia',can:'apostilas e cursos online de enfermagem',leo:'livros de contabilidade e planilhas que você mesmo monta',vir:'artigos científicos e um microscópio usado',lib:'códigos de leis e vídeos de julgamentos',esc:'livros de psicologia e um diário onde anota tudo',sag:'atlas, documentários e mapas desenhados à mão',cap:'apostilas de cálculo e maquetes de palito',aqu:'cursos gratuitos na internet e muito código',pei:'vídeos de violão na internet, tocando de ouvido'};
+const life=()=>st.karma+(st.g&&st.g.bonus||0);
+function showChoice(){const s=S[st.sign];held=null;st.dlg={name:'Uma escolha',L:[`Como você quer aprender a ser ${s.pf.toLowerCase()}?`],i:0,cb:'path',ch:[['Com '+mName(),'prof'],['Sozinho, do meu jeito','self']]};showDlg()}
+function ask(cb){const s=S[st.sign],g=st.g;held=null;const D={
+  train:[`Seu treino como ${s.pf.toLowerCase()} começa. Como você vai treinar?`,[['Com calma, repetindo até ficar bom','good'],['Rápido, para terminar logo','bad']]],
+  prep:['A grande missão vai começar. O que você faz antes?',[[g.path==='self'?'Revisar tudo o que aprendeu':'Pedir conselho a '+mName(),'good'],['Ir direto e contar com a sorte','bad']]],
+  tired:['Você está exausto, sem nenhuma energia. O que você faz?',[['Descansar em casa','good'],['Virar a noite com café','bad']]]}[cb];
+  st.dlg={name:'Uma escolha',L:[D[0]],i:0,cb,ch:D[1]};showDlg()}
+function choose(k){const g=st.g,d=st.dlg;if(!d||!d.ch)return;const v=d.ch[k][1];st.dlg=null;DLGE.hidden=true;
+  if(d.cb==='path'){g.path=v;startQ(1);return}
+  if(d.cb==='train'&&v==='good')grant('calma');
+  if(d.cb==='tired'&&v==='bad')grant('cafe');
+  if(d.cb==='train'){g.rush=v==='bad';g.bonus+=v==='bad'?-1:1;g.msg=v==='bad'?'Você decide treinar rápido. Vai terminar antes, mas será que aprendeu de verdade?':'Você decide treinar com calma, repetindo até ficar bom.'}
+  if(d.cb==='prep'){g.bonus+=v==='bad'?-1:1;g.msg=v==='bad'?'Você vai direto para a missão, contando com a sorte.':(g.path==='self'?'Você revisa tudo o que aprendeu antes de começar.':`Você ouve os conselhos ${ART[S[st.sign].id]==='a'?'da':'do'} ${J[S[st.sign].id].m.toLowerCase()} com atenção.`)}
+  if(d.cb==='tired'){if(v==='bad'){g.en=2;g.bonus-=1;g.msg='Você toma um café forte e vira a noite. A energia volta um pouco, mas o corpo cobra o preço.'}else g.msg='Você decide descansar. Vá até a sua casa e durma um pouco.'}
+  hud()}
+function rest(){const g=st.g;g.en=5;g.msg='Você dorme um pouco na sua cama. Energia cheia.';st.fx={t0:performance.now(),sleep:1};hud()}
+function showDlg(){const j=J[S[st.sign].id],d=st.dlg,B2=document.getElementById('dlgb'),CH=document.getElementById('dlgc');DLGE.hidden=false;document.getElementById('dlgn').textContent=d.name||j.m;document.getElementById('dlgt').textContent=d.L[d.i];B2.textContent=d.i<d.L.length-1?'Continuar':'Fechar';
+  if(d.ch){B2.hidden=true;CH.innerHTML=d.ch.map((c,k)=>`<button class="${k?'alt':''}" data-ch="${k}">${esc(c[0])}</button>`).join('');CH.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>choose(+b.dataset.ch))}else{B2.hidden=false;CH.innerHTML=''}DLGE.style.bottom='auto';DLGE.style.top=Math.max(8,CV.offsetTop+CV.offsetHeight-DLGE.offsetHeight-12)+'px';hud()}
+function advDlg(){if(!st.dlg)return;if(st.dlg.ch){choose(0);return}st.dlg.i++;if(st.dlg.i>=st.dlg.L.length){const a=st.dlg.after;st.dlg=null;DLGE.hidden=true;if(a==='choice')showChoice();else if(a==='train'||a==='prep')ask(a);else if(a!=null)startQ(a);else hud()}else showDlg()}
+document.getElementById('dlgb').onclick=advDlg;TALK.onclick=bAct;
+function prop(c,id,x,y,u){
+  c.save();c.translate(x,y);c.scale(u,u);c.lineWidth=.14;c.strokeStyle='#2a1a2e';c.lineJoin='round';
+  const R=(a,b,w,h,col,r=.2)=>{c.fillStyle=col;rr(c,a,b,w,h,r);c.fill();c.stroke()},C=(a,b,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,7);c.fill();c.stroke()};
+  if(id==='pei'){C(0,-1.5,1.5,'#c98a3e');C(0,-2.9,1.15,'#c98a3e');R(-.28,-6.4,.56,3.8,'#5e3a1e',.1);C(0,-2.1,.42,'#3a2414');R(-.4,-6.8,.8,.6,'#3a2414',.1)}
+  else if(id==='leo'){R(-2,-3.2,4,3.2,'#fff8e6',.1);c.strokeStyle='#9aa3c0';for(let i=0;i<4;i++){c.beginPath();c.moveTo(-1.6,-2.6+i*.65);c.lineTo(1.6,-2.6+i*.65);c.stroke()}c.strokeStyle='#2a1a2e';C(2.4,-.5,.5,'#f2c14e');C(2.9,-1.1,.5,'#f2c14e')}
+  else if(id==='ari'){R(-.7,-3.6,1.4,.7,'#888',.2);R(-2,-3,4,3,'#ffffff');c.fillStyle='#e8452c';c.fillRect(-.35,-2.4,.7,1.8);c.fillRect(-.9,-1.85,1.8,.7)}
+  else if(id==='tou'){c.strokeStyle='#3f8a45';c.lineWidth=.25;c.beginPath();c.moveTo(0,-1.6);c.lineTo(0,-3.8);c.stroke();c.lineWidth=.14;c.strokeStyle='#2a1a2e';for(const[a,b,r]of[[-.7,-3,.4],[.7,-3.4,-.4],[0,-4.1,0]]){c.fillStyle='#5fbf5a';c.beginPath();c.ellipse(a,b,.7,.38,r,0,7);c.fill();c.stroke()}c.fillStyle='#c0603a';c.beginPath();c.moveTo(-1.2,-1.6);c.lineTo(1.2,-1.6);c.lineTo(.9,0);c.lineTo(-.9,0);c.closePath();c.fill();c.stroke()}
+  else if(id==='gem'){R(-2,-3,4,3,'#f4f1e8',.05);c.fillStyle='#2a1a2e';c.fillRect(-1.6,-2.6,3.2,.5);c.fillStyle='#9aa3c0';c.fillRect(-1.6,-1.8,1.4,1.2);for(let i=0;i<3;i++)c.fillRect(0,-1.8+i*.45,1.6,.2)}
+  else if(id==='can'){c.fillStyle='#e8455c';c.beginPath();c.moveTo(0,-.6);c.bezierCurveTo(-2.6,-2.2,-1.3,-4.3,0,-3.1);c.bezierCurveTo(1.3,-4.3,2.6,-2.2,0,-.6);c.fill();c.stroke();c.save();c.translate(.3,-2.3);c.rotate(-.6);R(-1,-.3,2,.6,'#fff2dc',.2);c.restore()}
+  else if(id==='vir'){R(-1.6,-.5,3.2,.5,'#5a5f7a');c.strokeStyle='#5a5f7a';c.lineWidth=.5;c.beginPath();c.moveTo(.9,-.5);c.quadraticCurveTo(1.4,-2.8,.2,-3.6);c.stroke();c.lineWidth=.14;c.strokeStyle='#2a1a2e';c.save();c.translate(-.2,-3);c.rotate(-.4);R(-.35,-1.4,.7,2.2,'#cfd4e6',.15);c.restore();R(-1.3,-1.6,1.8,.3,'#5a5f7a',.1)}
+  else if(id==='lib'){R(-.15,-4,.3,4,'#c9a24a',.05);R(-2.1,-4.1,4.2,.25,'#c9a24a',.05);c.strokeStyle='#c9a24a';for(const a of[-1.9,1.9]){c.beginPath();c.moveTo(a,-3.9);c.lineTo(a-.6,-2.6);c.moveTo(a,-3.9);c.lineTo(a+.6,-2.6);c.stroke()}c.strokeStyle='#2a1a2e';c.fillStyle='#e6c25c';for(const a of[-1.9,1.9]){c.beginPath();c.arc(a,-2.6,.75,0,Math.PI);c.closePath();c.fill();c.stroke()}R(-.8,-.3,1.6,.3,'#c9a24a',.1)}
+  else if(id==='esc'){R(-2,-4.4,4,2.8,'#ffffff',.6);c.fillStyle='#fff';c.beginPath();c.moveTo(-.8,-1.7);c.lineTo(-1.3,-.8);c.lineTo(.1,-1.7);c.fill();c.fillStyle='#b78cff';c.beginPath();c.moveTo(0,-2.2);c.bezierCurveTo(-1.3,-3,-.7,-4,0,-3.4);c.bezierCurveTo(.7,-4,1.3,-3,0,-2.2);c.fill()}
+  else if(id==='sag'){R(-.9,-.4,1.8,.4,'#8a5a32',.1);R(-.1,-1,.2,.7,'#8a5a32',.05);C(0,-2.8,1.8,'#4f9bd8');c.fillStyle='#5fbf5a';c.beginPath();c.ellipse(-.5,-3.2,.7,.5,.4,0,7);c.ellipse(.7,-2.3,.6,.4,-.3,0,7);c.fill()}
+  else if(id==='cap'){R(-2,-1,1.9,1,'#c0603a',.05);R(.1,-1,1.9,1,'#c86a40',.05);R(-1,-2,1.9,1,'#b85a34',.05);R(-.3,-3.2,1.8,1.2,'#f2c14e',.1)}
+  else if(id==='aqu'){R(-2,-3.8,4,2.9,'#2a2f45',.2);c.fillStyle='#7af0a0';for(let i=0;i<4;i++)c.fillRect(-1.5+(i%2)*.4,-3.3+i*.55,1.6+(i%3)*.5,.22);R(-.3,-.9,.6,.6,'#5a5f7a',.05);R(-1.1,-.35,2.2,.35,'#5a5f7a',.1)}
+  c.restore();
+}
+function drawCine(c,T,ox,oy,ts,dpr){
+  const s=S[st.sign],j=J[s.id],cs=st.cs,t=ts-st.ct0,W=T*10,u=W/100;
+  c.save();c.beginPath();c.rect(ox,oy,W,W);c.clip();c.translate(ox,oy);
+  let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  c.lineJoin='round';
+  if(cs===0){
+    c.fillStyle=lg(c,0,0,0,W,'#2a2266','#0d0a26');c.fillRect(0,0,W,W);c.fillStyle='#2e2050';c.fillRect(0,72*u,W,28*u);
+    c.fillStyle='#6b4226';rr(c,58*u,10*u,32*u,30*u,1.5*u);c.fill();
+    c.fillStyle=lg(c,0,12*u,0,38*u,'#14245a','#2b4a9a');c.fillRect(60*u,12*u,28*u,26*u);
+    for(let i=0;i<18;i++){const a=.4+.6*Math.abs(Math.sin(ts/600+i));c.fillStyle=`rgba(255,255,255,${a})`;c.fillRect(60*u+rnd()*27*u,12*u+rnd()*25*u,.6*u,.6*u)}
+    c.fillStyle='#fff3c4';c.beginPath();c.arc(81*u,19*u,3.4*u,0,7);c.fill();
+    c.fillStyle='rgba(242,193,78,.9)';c.font=`${Math.round(7*u)}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(s.sy+'︎',67*u,30*u);
+    c.fillStyle='#6b4226';c.fillRect(73.5*u,12*u,u,26*u);c.fillRect(60*u,24.5*u,28*u,u);
+    const pul=.5+.5*Math.sin(ts/500),gl=c.createRadialGradient(40*u,60*u,0,40*u,60*u,28*u);gl.addColorStop(0,`rgba(255,220,150,${.35+.2*pul})`);gl.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=gl;c.fillRect(0,0,W,W);
+    c.strokeStyle='#2a1a2e';c.lineWidth=.5*u;
+    c.fillStyle='#8a5a32';c.fillRect(22*u,64*u,1.6*u,10*u);c.fillRect(60.4*u,64*u,1.6*u,10*u);
+    c.fillStyle='#f6ecd6';rr(c,22*u,61.5*u,40*u,3*u,u);c.fill();c.stroke();
+    c.fillStyle=lg(c,0,54*u,0,64*u,shade(PC[s.el],1.3),PC[s.el]);c.beginPath();c.ellipse(45*u,59*u,11*u,4.6*u,0,0,7);c.fill();c.stroke();
+    const hx=31*u,hy=57.5*u,cry=t<3400;
+    c.fillStyle='#f2c9a0';c.beginPath();c.arc(hx,hy,4.8*u,0,7);c.fill();c.stroke();
+    c.fillStyle='#3a2416';c.beginPath();c.arc(hx-.5*u,hy-4.2*u,1.2*u,0,7);c.fill();
+    c.lineWidth=.4*u;c.beginPath();c.arc(hx-1.6*u,hy-.4*u,.9*u,cry?1.1*Math.PI:.1*Math.PI,cry?1.9*Math.PI:.9*Math.PI);c.stroke();c.beginPath();c.arc(hx+1.6*u,hy-.4*u,.9*u,cry?1.1*Math.PI:.1*Math.PI,cry?1.9*Math.PI:.9*Math.PI);c.stroke();
+    c.fillStyle='rgba(255,120,140,.5)';c.beginPath();c.ellipse(hx-2.8*u,hy+1.2*u,1.1*u,.7*u,0,0,7);c.ellipse(hx+2.8*u,hy+1.2*u,1.1*u,.7*u,0,0,7);c.fill();
+    if(cry){c.fillStyle='#8a2a3a';c.beginPath();c.ellipse(hx,hy+2.1*u,1.1*u,.9*u*(1+.4*Math.sin(ts/80)),0,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.4*u;for(let k=1;k<=3;k++){c.beginPath();c.arc(hx-5*u,hy-3*u,k*1.8*u+(ts/60%1.8)*u,Math.PI*1.1,Math.PI*1.45);c.stroke()}}
+    else{c.beginPath();c.arc(hx,hy+1.3*u,1*u,.15*Math.PI,.85*Math.PI);c.stroke()}
+    c.strokeStyle='#2a1a2e';c.lineWidth=.5*u;c.fillStyle='#e9dcc0';rr(c,21*u,64*u,42*u,1.8*u,.8*u);c.fill();c.stroke();
+    for(let i=0;i<10;i++){rr(c,(23+i*4)*u,65.8*u,1*u,5*u,.4*u);c.fill();c.stroke()}
+    rr(c,21*u,70.6*u,42*u,1.6*u,.8*u);c.fill();c.stroke();
+  }else if(cs===1){
+    c.fillStyle=lg(c,0,0,0,W,'#9fd3ff','#fff1d0');c.fillRect(0,0,W,W);
+    c.fillStyle='#ffe9a0';c.beginPath();c.arc(80*u,18*u,7*u,0,7);c.fill();
+    c.fillStyle='#8fd27d';c.beginPath();c.ellipse(25*u,100*u,70*u,32*u,0,0,7);c.fill();c.fillStyle='#6fbf60';c.beginPath();c.ellipse(85*u,104*u,55*u,30*u,0,0,7);c.fill();
+    for(let i=0;i<30;i++){c.fillStyle=['#fff6d8','#ffb3c7','#ffe066'][i%3];c.beginPath();c.arc(rnd()*W,78*u+rnd()*14*u,.7*u,0,7);c.fill()}
+    doll(c,40*u,78*u,24*u,[0,1],ts,false,PAL(s.el),false);
+    prop(c,s.id,62*u,78*u,3.2*u);
+  }else if(cs===2){
+    c.fillStyle=lg(c,0,0,W,0,'#5a1220','#8a2234');c.fillRect(0,0,W,W);
+    c.strokeStyle='rgba(30,5,10,.35)';c.lineWidth=1.6*u;for(let x=4;x<100;x+=8){c.beginPath();c.moveTo(x*u,0);c.quadraticCurveTo((x+2)*u,40*u,x*u,74*u);c.stroke()}
+    c.fillStyle=lg(c,0,74*u,0,W,'#a8743e','#6b4226');c.fillRect(0,74*u,W,26*u);c.fillStyle='#4a2a14';c.fillRect(0,74*u,W,.8*u);
+    const sp=c.createRadialGradient(50*u,50*u,0,50*u,50*u,40*u);sp.addColorStop(0,'rgba(255,245,210,.45)');sp.addColorStop(1,'rgba(255,245,210,0)');c.fillStyle=sp;c.fillRect(0,0,W,W);
+    const k=30*u/50,cx=50*u,top=80*u-56*k;
+    doll(c,cx,80*u,30*u,[0,1],ts,false,PAL(s.el),false);
+    c.fillStyle='#1a1030';c.strokeStyle='#2a1a2e';c.lineWidth=.3*u;rr(c,cx-9*k,top+1*k,18*k,6*k,1.5*k);c.fill();
+    c.beginPath();c.moveTo(cx-17*k,top+1*k);c.lineTo(cx,top-4.5*k);c.lineTo(cx+17*k,top+1*k);c.lineTo(cx,top+6.5*k);c.closePath();c.fill();
+    c.strokeStyle='#f2c14e';c.lineWidth=1.2*k;c.beginPath();c.moveTo(cx,top+1*k);c.lineTo(cx+13*k,top+3*k);c.lineTo(cx+13*k,top+12*k);c.stroke();
+    c.save();c.translate(cx+14*k,80*u-21*k);c.rotate(-.5);c.fillStyle='#fff8e6';c.strokeStyle='#2a1a2e';c.lineWidth=.3*u;rr(c,-6*k,-1.6*k,12*k,3.2*k,1.6*k);c.fill();c.stroke();c.fillStyle='#e8455c';c.fillRect(-1*k,-1.7*k,2*k,3.4*k);c.restore();
+    for(let i=0;i<46;i++){const x=rnd()*W,sp2=.04+rnd()*.05,y=(rnd()*W+t*sp2*u)%(74*u);c.save();c.translate(x+Math.sin(t/400+i)*2*u,y);c.rotate(t/300+i);c.fillStyle=['#f2c14e','#ff7a6b','#9fd8ff','#8bd17c','#ffffff'][i%5];c.fillRect(-.6*u,-.3*u,1.2*u,.6*u);c.restore()}
+  }else{
+    c.drawImage(bg(T,s.el,dpr),0,0,W,W);
+    doll(c,NPC[0]*T+T/2,NPC[1]*T+T*.9,T,[0,1],ts,false,PAL_M_OF(s.id),true);
+    doll(c,4*T+T/2,5*T+T*.9,T,[0,1],ts,false,PAL(s.el),false);
+    if(t>500){const a=Math.min(1,(t-500)/600),txt=`Objetivo inicial: encontre ${mName()}`;let fs=Math.round(T*.34);c.font=`800 ${fs}px "Nunito Sans",system-ui,sans-serif`;while(c.measureText(txt).width>W*.82&&fs>9){fs--;c.font=`800 ${fs}px "Nunito Sans",system-ui,sans-serif`}
+      const tw=c.measureText(txt).width;c.globalAlpha=a;c.fillStyle='#f2c14e';c.strokeStyle='#2a1a2e';c.lineWidth=.4*u;rr(c,W/2-tw/2-3*u,5*u,tw+6*u,fs+3*u,2*u);c.fill();c.stroke();c.fillStyle='#1a1240';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,W/2,5*u+(fs+3*u)/2);c.globalAlpha=1}
+  }
+  if(cs===1||cs===2){
+    c.globalCompositeOperation='multiply';c.fillStyle='#e6c08f';c.fillRect(0,0,W,W);c.globalCompositeOperation='source-over';
+    for(let i=0;i<220;i++){c.fillStyle=Math.random()<.5?'rgba(255,255,255,.08)':'rgba(0,0,0,.08)';c.fillRect(Math.random()*W,Math.random()*W,.6*u,.6*u)}
+    const vg=c.createRadialGradient(W/2,W/2,W*.3,W/2,W/2,W*.72);vg.addColorStop(0,'rgba(40,20,0,0)');vg.addColorStop(1,'rgba(40,20,0,.55)');c.fillStyle=vg;c.fillRect(0,0,W,W);
+    c.fillStyle='rgba(255,240,210,.92)';c.font=`italic 800 ${Math.round(3.6*u)}px "Nunito Sans",system-ui,sans-serif`;c.textAlign='left';c.textBaseline='top';c.fillText('Lembrança',4*u,4*u);
+  }
+  const by=W-16*u;c.fillStyle='rgba(10,5,30,.62)';c.fillRect(0,by,W,16*u);
+  const xs=[12,37,63,88].map(v=>v*u),ly=by+5.5*u,pr=Math.min(1,t/900);
+  c.lineWidth=.7*u;c.strokeStyle='rgba(255,255,255,.3)';c.beginPath();c.moveTo(xs[0],ly);c.lineTo(xs[3],ly);c.stroke();
+  c.strokeStyle='#f2c14e';c.beginPath();c.moveTo(xs[0],ly);c.lineTo(cs?xs[cs-1]+(xs[cs]-xs[cs-1])*pr:xs[0],ly);c.stroke();
+  ['Nascimento','Infância','Formatura','Hoje'].forEach((l,i)=>{c.fillStyle=i<=cs?'#f2c14e':'#5a4f8a';c.strokeStyle='#1a1030';c.lineWidth=.4*u;c.beginPath();c.arc(xs[i],ly,i===cs?1.8*u:1.2*u,0,7);c.fill();c.stroke();c.fillStyle=i===cs?'#fff':'rgba(255,255,255,.6)';c.font=`800 ${Math.max(10,Math.round(3*u))}px "Nunito Sans",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='top';c.fillText(l,xs[i],ly+3*u)});
+  if(t<450){c.fillStyle=`rgba(255,255,255,${1-t/450})`;c.fillRect(0,0,W,W)}
+  c.restore();
+}
+function move(d){const g=st.g;if(!g||st.view!=='play'||st.dlg||st.room||!arrived())return;g.dir=d;const nx=g.x+d[0],ny=g.y+d[1];if(!blocked(nx,ny)){g.x=nx;g.y=ny;hud()}}
+function hud(){
+  const H=document.getElementById('hud'),g=st.g;if(!H||!g)return;const j=J[S[st.sign].id];
+  document.getElementById('obj').textContent=objText();M.scene(sceneFor());
+  const row=(l,v,m,sh)=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${Math.min(100,v/m*100)}%"></i></span><b>${v}${sh?'/'+m:''}</b></div>`;
+  H.innerHTML=row(j.it,g.ob,3,1)+row('Energia',g.en,5,1)+row('Conhecimento',g.co,4)+row('Habilidade',g.ha,4);
+  document.getElementById('msg').textContent=g.msg;
+  const k=st.room?null:near(),ct=canTalkNow();
+  const ch=st.dlg&&st.dlg.ch,self=g.path==='self';
+  const aTxt=ch?ch[0][0]:st.dlg?'Continuar':st.room?({m:'Estudar',p:j.p[1],o:j.o[1],c:self?'Estudar sozinho':'Dormir e descansar'})[st.room]:(k==='m'&&!g.met)?'Falar com '+mName():k?'Entrar: '+placeName(k):'Chegue perto de uma porta';
+  const bTxt=ch?ch[1][0]:st.dlg?'':ct?'Conversar com '+mName():(st.room==='c'&&self)?'Dormir':st.room?'Sair':'';
+  ACT.textContent='A';ACT.disabled=!(st.dlg||st.room||k);ACT.setAttribute('aria-label',aTxt);
+  TALK.textContent='B';TALK.hidden=st.view!=='play';TALK.disabled=!bTxt;TALK.setAttribute('aria-label',bTxt||'Sem ação');
+  EXIT.hidden=!(st.room&&st.view==='play');
+  HINT.innerHTML=`<b>A</b>${esc(aTxt)}${bTxt?` &nbsp; <b class="bb">B</b>${esc(bTxt)}`:''}`;
+}
+function doAct(){
+  if(st.dlg){advDlg();return}
+  const g=st.g;if(!g||st.view!=='play')return;
+  if(!st.room){const kk=near();if(!kk)return;if(kk==='m'&&!g.met){talk();return}st.room=kk;held=null;g.msg='Você entrou: '+placeName(kk)+'.';M.chime();hud();return}
+  const k=st.room,j=J[S[st.sign].id],now=performance.now();
+  if(k==='c'&&g.path!=='self'){rest();return}
+  if(k==='c'){if(g.en<1){ask('tired');return}else{g.en--;g.co++;g.msg=`Você estuda ${j.t[g.tip++%j.t.length]} sozinho, com ${SELF[S[st.sign].id]}. +1 conhecimento.`;st.fx={t0:now,txt:'+1 conhecimento'};if(g.q===1&&++g.qs>=3){hud();startQ(2);return}}}
+  else if(k==='m'&&g.path==='self')g.msg='Você escolheu aprender sozinho: estude em casa. Mas pode conversar com '+mName()+' quando quiser.';
+  else if(k!=='o'&&g.en<1){ask('tired');return}
+  else if(k==='m'){g.en--;g.co++;g.msg=`${j.m}: "Hoje vamos estudar ${j.t[g.tip++%j.t.length]}." +1 conhecimento.`;st.fx={t0:now,txt:'+1 conhecimento'};if(g.q===1&&++g.qs>=2){hud();startQ(2);return}}
+  else if(k==='p'&&g.q<2)g.msg=g.path==='self'?'Ainda não é hora de praticar. Termine primeiro seus estudos em casa.':`Ainda não é hora de praticar. Termine primeiro a aula com ${mName()}.`;
+  else if(k==='o'&&g.q<3)g.msg='Ainda não é hora. Termine o objetivo atual antes da grande missão.';
+  else if(k==='p'){if(g.co<1)g.msg=`Você precisa estudar antes de praticar. Vá às aulas: ${j.m}.`;else{g.en--;g.co--;g.ha++;g.msg=`${j.p[1]}: você colocou em prática o que aprendeu. +1 habilidade.`;st.fx={t0:now,txt:'+1 habilidade'};if(g.q===2&&++g.qs>=(g.rush?1:2)){hud();startQ(3);return}}}
+  else{if(g.ha<2)g.msg=`Você ainda não está pronto(a): precisa de 2 de habilidade e tem ${g.ha}.`;else{g.ha-=2;g.ob++;g.msg=`${j.o[1]}: feito! ${g.ob} de 3.`;st.k=g.ob-1;held=null;go('prova');return}}
+  hud();
+}
+const shade=(h,f)=>{const n=parseInt(h.slice(1),16);return `rgb(${Math.min(255,(n>>16)*f)|0},${Math.min(255,(n>>8&255)*f)|0},${Math.min(255,(n&255)*f)|0})`};
+const rr=(c,x,y,w,h,r)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)};
+const lg=(c,x0,y0,x1,y1,a,b)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+function doll(c,x,y,T,dir,t,mv,pal,mentor){
+  const side=dir[0]!==0&&dir[1]===0,back=dir[1]<0,sw=mv?Math.sin(t/85):0,bob=mv?Math.abs(Math.cos(t/85))*1.6:0;
+  c.save();c.translate(x,y);const k=T/50;c.scale(k,k);
+  c.fillStyle='rgba(10,5,30,.3)';c.beginPath();c.ellipse(0,0,11,3.6,0,0,7);c.fill();
+  if(side&&dir[0]<0)c.scale(-1,1);
+  c.translate(0,-bob);c.lineWidth=1.5;c.strokeStyle='#2a1a2e';c.lineJoin='round';
+  const legs=side?[[sw*4,0],[-sw*4,0]]:[[-4,Math.max(0,sw)*-2.5],[4,Math.max(0,-sw)*-2.5]];
+  for(const[lx,ly]of legs){c.fillStyle=pal.P;rr(c,lx-3,-14+ly,6,11,2.5);c.fill();c.stroke();c.fillStyle=pal.B;c.beginPath();c.ellipse(lx+(side?1.5:0),-3+ly,4,2.7,0,0,7);c.fill();c.stroke()}
+  const arm=(ax,ph)=>{c.save();c.translate(ax,-27);c.rotate(ph);c.fillStyle=pal.C;rr(c,-2.6,0,5.2,11,2.6);c.fill();c.stroke();c.fillStyle=pal.S;c.beginPath();c.arc(0,12,2.7,0,7);c.fill();c.stroke();c.restore()};
+  if(!side){arm(-10,.15+sw*.4);arm(10,-.15-sw*.4)}
+  c.fillStyle=lg(c,0,-30,0,-12,pal.C,pal.D);rr(c,-9,-30,18,18,6);c.fill();c.stroke();
+  if(pal.f){c.fillStyle=lg(c,0,-19,0,-9,pal.C,pal.D);c.beginPath();c.moveTo(-8.6,-19);c.lineTo(8.6,-19);c.lineTo(12.5,-9.5);c.quadraticCurveTo(0,-7.5,-12.5,-9.5);c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.fillRect(-8,-19,16,1.6)}
+  else{c.fillStyle=pal.D;c.fillRect(-8.3,-17,16.6,2.6);c.fillStyle='#f2c14e';c.fillRect(-1.5,-17,3,2.6)}
+  if(!back&&!side){c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.moveTo(-4,-30);c.lineTo(0,-25);c.lineTo(4,-30);c.closePath();c.fill()}
+  if(side)arm(0,-sw*.7);
+  c.translate(0,-31);
+  if(pal.f){c.fillStyle=pal.H;if(side){rr(c,-15,-15,17,21,8)}else{rr(c,-15,-16,30,22,9)}c.fill();c.stroke()}
+  const hg=c.createRadialGradient(-4,-15,2,0,-12,15);hg.addColorStop(0,pal.S2);hg.addColorStop(1,pal.S);
+  c.fillStyle=hg;c.beginPath();c.arc(0,-12,13,0,7);c.fill();c.stroke();
+  c.fillStyle=pal.H;
+  if(back){c.beginPath();c.arc(0,-12,13.4,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(-4,-19,5,2.5,-.4,0,7);c.fill()}
+  else if(side){c.beginPath();c.arc(0,-12,13.4,Math.PI*.78,Math.PI*1.72);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#2a1a2e';c.beginPath();c.ellipse(7,-10,1.8,2.6,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(7.6,-11,.7,0,7);c.fill();
+    c.fillStyle='rgba(255,120,140,.45)';c.beginPath();c.ellipse(6,-5,2.4,1.5,0,0,7);c.fill()}
+  else{c.beginPath();c.arc(0,-12,13.4,Math.PI,0);c.lineTo(13.4,-9);c.quadraticCurveTo(7,-16,0,-13.5);c.quadraticCurveTo(-7,-16,-13.4,-9);c.closePath();c.fill();c.stroke();
+    c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(-5,-21,5,2.2,-.3,0,7);c.fill();
+    for(const ex of[-4.6,4.6]){c.fillStyle='#2a1a2e';c.beginPath();c.ellipse(ex,-9,1.9,2.7,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(ex+.6,-10,.75,0,7);c.fill()}
+    c.fillStyle='rgba(255,120,140,.45)';for(const bx of[-8,8]){c.beginPath();c.ellipse(bx,-5,2.4,1.5,0,0,7);c.fill()}
+    c.strokeStyle='#2a1a2e';c.lineWidth=1.1;c.beginPath();c.arc(0,-5.5,2,.2*Math.PI,.8*Math.PI);c.stroke();
+    if(mentor||pal.acc==='glasses'){c.lineWidth=.9;c.beginPath();c.arc(-4.6,-9,3.6,0,7);c.moveTo(8.2,-9);c.arc(4.6,-9,3.6,0,7);c.moveTo(-1,-9);c.lineTo(1,-9);c.stroke()}
+    if(pal.f){c.lineWidth=.8;for(const ex of[-4.6,4.6]){const s2=Math.sign(ex);c.beginPath();c.moveTo(ex+s2*1.6,-10.8);c.lineTo(ex+s2*2.8,-12);c.stroke()}}}
+  if(pal.f&&!pal.acc&&!back){c.fillStyle='#ff8fa8';c.strokeStyle='#2a1a2e';c.lineWidth=1;const bx=side?-4:9,by=-22;c.beginPath();c.moveTo(bx,by);c.lineTo(bx-4,by-3);c.lineTo(bx-4,by+3);c.closePath();c.moveTo(bx,by);c.lineTo(bx+4,by-3);c.lineTo(bx+4,by+3);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(bx,by,1.4,0,7);c.fill();c.stroke()}
+  if(pal.acc==='halo'){c.strokeStyle='#ffe27a';c.lineWidth=2.2;c.beginPath();c.ellipse(0,-31,10,3,0,0,7);c.stroke()}
+  if(pal.acc==='crown'){c.fillStyle='#f2c14e';c.strokeStyle='#2a1a2e';c.lineWidth=1.1;c.beginPath();c.moveTo(-8,-23);c.lineTo(-8,-30);c.lineTo(-4,-26);c.lineTo(0,-32);c.lineTo(4,-26);c.lineTo(8,-30);c.lineTo(8,-23);c.closePath();c.fill();c.stroke();c.fillStyle='#e8455c';c.beginPath();c.arc(0,-25.5,1.3,0,7);c.fill()}
+  if(pal.acc==='star'){c.fillStyle='#ffe27a';c.strokeStyle='#2a1a2e';c.lineWidth=.9;c.beginPath();for(let i=0;i<10;i++){const r=i%2?2.2:5,a=-Math.PI/2+i*Math.PI/5;c.lineTo(10+Math.cos(a)*r,-24+Math.sin(a)*r)}c.closePath();c.fill();c.stroke()}
+  c.restore();
+}
+const SKINS=[
+ {id:'classica',n:'Clássica',d:'A roupa da cor do seu elemento.'},
+ {id:'casual',n:'Casual',d:'Camiseta branca e jeans.',C:'#f4f4f8',D:'#c9cbd8',P:'#3a5a9a'},
+ {id:'estelar',n:'Manto estelar',d:'Azul-noite com uma estrela dourada.',req:'sucesso',C:'#1f2a6b',D:'#121a48',P:'#121a48',acc:'star'},
+ {id:'noturna',n:'Plantão noturno',d:'Para quem já virou a noite.',req:'cafe',C:'#2a2233',D:'#17121f',P:'#2a2233',H:'#e9e6f2'},
+ {id:'sabio',n:'Manto do sábio',d:'Para quem aprendeu sozinho.',req:'autodidata',C:'#3f7a4f',D:'#2a5536',P:'#5a3a22',acc:'glasses'},
+ {id:'coroa',n:'Realeza',d:'Para uma alma iluminada.',req:'perfeito',C:'#f2c14e',D:'#c08a24',P:'#7a1f2e',acc:'crown'},
+ {id:'celeste',n:'Celestial',d:'Para quem fechou a roda.',req:'zerou',C:'#ffffff',D:'#d8dcf0',P:'#e8ebf8',H:'#f6e7b0',acc:'halo'}
+];
+const ACH=[
+ ['primeira','Primeiro choro','Comece a sua primeira vida.'],
+ ['calma','Paciência de monge','Escolha treinar com calma.'],
+ ['cafe','Noite em claro','Vire a noite com café.'],
+ ['mentor','Bom aluno','Termine uma vida aprendendo com o mentor.'],
+ ['autodidata','Autodidata','Termine uma vida aprendendo sozinho.'],
+ ['sucesso','Vida de sucesso','Conquiste um final de sucesso.'],
+ ['comum','"Uma vida comum"','Tenha um final de vida comum.'],
+ ['perfeito','Alma iluminada','Termine uma vida com karma 8 de 8.'],
+ ['meia','Meia roda','Conclua 6 vidas.'],
+ ['elementos','Os quatro elementos','Conclua uma vida de fogo, terra, ar e água.'],
+ ['peixes','Às portas de Peixes','Desbloqueie a última reencarnação.'],
+ ['zerou','A roda se fecha','Zere o jogo.'],
+ ['reviver','Saudade de viver','Escolha reviver as 12 vidas.']
+];
+const achOf=()=>st.user?(st.user.ach||(st.user.ach={})):{};
+let toastQ=[],toastT=0;
+function grant(id){if(!st.user)return;const a=achOf();if(a[id])return;a[id]=Date.now();saveUser();const x=ACH.find(y=>y[0]===id),sk=SKINS.find(k=>k.req===id);toastQ.push([x[1],sk?`Nova skin liberada: ${sk.n}`:x[2]]);if(!toastT)nextToast()}
+function nextToast(){const T2=document.getElementById('toast'),it=toastQ.shift();if(!it){T2.hidden=true;toastT=0;return}T2.querySelector('b').textContent='Conquista: '+it[0];T2.querySelector('span').textContent=it[1];T2.hidden=false;try{M.chime()}catch(e){}toastT=setTimeout(nextToast,3200)}
+let bgc=null,bgk='';
+function bg(T,el,dpr){
+  const key=T+el+dpr;if(bgk===key)return bgc;bgk=key;
+  const W=T*10,cv=document.createElement('canvas');cv.width=W*dpr;cv.height=W*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const gr=GR[el];let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const onPath=(x,y)=>{const tx=x/T,ty=y/T;return(ty>=3.9&&ty<6.1)||(tx>=3.9&&tx<6.1)};
+  c.fillStyle=lg(c,0,0,0,W,shade(gr[1],1.1),shade(gr[0],.9));c.fillRect(0,0,W,W);
+  for(let i=0;i<60;i++){c.fillStyle=`rgba(255,255,255,${.02+rnd()*.04})`;c.beginPath();c.ellipse(rnd()*W,rnd()*W,T*(.4+rnd()),T*(.2+rnd()*.4),rnd()*3,0,7);c.fill()}
+  c.lineCap='round';c.lineWidth=Math.max(1,T/38);
+  for(let i=0;i<1400;i++){const x=rnd()*W,y=rnd()*W;if(onPath(x,y))continue;const h=T*(.07+rnd()*.09);c.strokeStyle=rnd()<.55?shade(gr[0],.75):shade(gr[1],1.25);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+h*.15,y-h*.6,x+(rnd()-.5)*h*.7,y-h);c.stroke()}
+  for(let i=0;i<45;i++){const x=rnd()*W,y=rnd()*W;if(onPath(x,y))continue;const col=['#fff6d8','#ffb3c7','#ffe066','#c7b8ff'][i%4];for(let j=0;j<5;j++){const a=j/5*6.28;c.fillStyle=col;c.beginPath();c.arc(x+Math.cos(a)*T*.05,y+Math.sin(a)*T*.05,T*.04,0,7);c.fill()}c.fillStyle='#f2a03c';c.beginPath();c.arc(x,y,T*.03,0,7);c.fill()}
+  c.fillStyle='#c9ad7a';c.strokeStyle='rgba(90,60,30,.35)';c.lineWidth=T*.04;
+  rr(c,T*.1,4*T,W-T*.2,2*T,T*.5);c.fill();c.stroke();rr(c,4*T,T*.1,2*T,W-T*.2,T*.5);c.fill();c.stroke();
+  c.fillStyle='#c9ad7a';c.fillRect(4*T+T*.02,4*T+T*.02,2*T-T*.04,2*T-T*.04);
+  for(let i=0;i<260;i++){const x=rnd()*W,y=rnd()*W;if(!onPath(x,y)||x<T*.3||y<T*.3||x>W-T*.3||y>W-T*.3)continue;const r=T*(.07+rnd()*.08);c.fillStyle=lg(c,x,y-r,x,y+r,'#e3d0a6','#a98c5c');c.strokeStyle='rgba(70,45,20,.25)';c.lineWidth=T*.02;c.beginPath();c.ellipse(x,y,r*1.3,r,rnd(),0,7);c.fill();c.stroke()}
+  for(const k in B){
+    const b=B[k],X=b.x*T,Y=b.y*T,Wb=b.w*T,Hb=b.h*T,col=BC[k],wt=Y+Hb*.44,lw=T*.035;
+    c.fillStyle='rgba(10,5,30,.28)';c.beginPath();c.ellipse(X+Wb/2+T*.2,Y+Hb,Wb*.56,T*.24,0,0,7);c.fill();
+    c.lineWidth=lw;c.strokeStyle='#3a2a3e';
+    c.fillStyle=lg(c,0,wt,0,Y+Hb,'#f6ecd6','#d6c3a0');rr(c,X+T*.12,wt,Wb-T*.24,Hb*.56-T*.04,T*.06);c.fill();c.stroke();
+    c.fillStyle='#8a5a3a';c.fillRect(X+T*.14,wt,T*.1,Hb*.56-T*.06);c.fillRect(X+Wb-T*.24,wt,T*.1,Hb*.56-T*.06);
+    if(k!=='p'){c.fillStyle='#8a6a5a';rr(c,X+Wb*.72,Y-T*.12,T*.26,T*.5,T*.04);c.fill();c.stroke()}
+    c.beginPath();c.moveTo(X-T*.12,Y+Hb*.52);c.lineTo(X+Wb*.1,Y+T*.04);c.lineTo(X+Wb*.9,Y+T*.04);c.lineTo(X+Wb+T*.12,Y+Hb*.52);c.closePath();
+    c.fillStyle=lg(c,0,Y,0,Y+Hb*.52,shade(col,1.12),shade(col,.72));c.fill();c.stroke();
+    c.save();c.clip();c.strokeStyle=shade(col,.6);c.lineWidth=T*.025;
+    for(let yy=Y+T*.22;yy<Y+Hb*.52;yy+=T*.2){c.beginPath();for(let xx=X-T*.2;xx<X+Wb+T*.2;xx+=T*.2){c.moveTo(xx,yy);c.quadraticCurveTo(xx+T*.1,yy+T*.1,xx+T*.2,yy)}c.stroke()}
+    c.restore();
+    const sw2=Math.min(Wb*.62,T*1.7),sx=X+Wb/2-sw2/2,sy=Y+Hb*.17;
+    c.fillStyle='#fff8e6';c.lineWidth=lw*.8;rr(c,sx,sy,sw2,T*.36,T*.08);c.fill();c.stroke();
+    c.fillStyle='#3a2a3e';c.font=`800 ${Math.round(T*.22)}px "Nunito Sans",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(BL[k],X+Wb/2,sy+T*.19);
+    const ww=T*.46,wh=T*.36,wy=wt+T*.16;
+    for(const wx of[X+T*.36,X+Wb-T*.36-ww]){c.lineWidth=lw;c.fillStyle='#6b4226';rr(c,wx-T*.04,wy-T*.04,ww+T*.08,wh+T*.08,T*.05);c.fill();c.stroke();
+      c.fillStyle=lg(c,0,wy,0,wy+wh,'#fff3b8','#f2b85a');c.fillRect(wx,wy,ww,wh);c.fillStyle='#6b4226';c.fillRect(wx+ww/2-T*.02,wy,T*.04,wh);c.fillRect(wx,wy+wh/2-T*.02,ww,T*.04);
+      c.fillStyle='#4c8a3f';rr(c,wx-T*.04,wy+wh+T*.04,ww+T*.08,T*.1,T*.03);c.fill();for(let f=0;f<4;f++){c.fillStyle=f%2?'#ff8fa8':'#ffe066';c.beginPath();c.arc(wx+ww*(f+.5)/4,wy+wh+T*.05,T*.035,0,7);c.fill()}}
+    const dw=T*.5,dh=T*.66,dx=X+Wb/2-dw/2,dy=Y+Hb-T*.04-dh;
+    c.lineWidth=lw;c.fillStyle=lg(c,dx,0,dx+dw,0,'#8a5a32','#5e3a1e');c.beginPath();c.moveTo(dx,dy+dh);c.lineTo(dx,dy+dw/2);c.arc(dx+dw/2,dy+dw/2,dw/2,Math.PI,0);c.lineTo(dx+dw,dy+dh);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#f2c14e';c.beginPath();c.arc(dx+dw*.78,dy+dh*.6,T*.035,0,7);c.fill();
+    c.fillStyle='#b9a27a';rr(c,dx-T*.08,Y+Hb-T*.04,dw+T*.16,T*.12,T*.04);c.fill();
+  }
+  for(const[tx,ty]of TREES){const cx=tx*T+T/2,cy=ty*T+T/2;
+    c.fillStyle='rgba(10,5,30,.3)';c.beginPath();c.ellipse(cx+T*.08,cy+T*.36,T*.36,T*.1,0,0,7);c.fill();
+    c.fillStyle=lg(c,cx-T*.08,0,cx+T*.08,0,'#8a5a32','#4e2f18');c.strokeStyle='#2a1a2e';c.lineWidth=T*.03;rr(c,cx-T*.08,cy-T*.02,T*.16,T*.38,T*.04);c.fill();c.stroke();
+    for(const[ax,ay,r]of[[0,-.12,.36],[-.2,-.02,.24],[.2,-.02,.24],[0,-.32,.24]]){const x0=cx+ax*T,y0=cy+ay*T,R=r*T,g=c.createRadialGradient(x0-R*.4,y0-R*.4,R*.1,x0,y0,R);g.addColorStop(0,'#8fd27d');g.addColorStop(.6,'#3f8a45');g.addColorStop(1,'#245a2e');c.fillStyle=g;c.beginPath();c.arc(x0,y0,R,0,7);c.fill()}
+    c.fillStyle='#ff6b6b';for(const[ax,ay]of[[-.12,-.18],[.14,-.06],[.02,-.38]]){c.beginPath();c.arc(cx+ax*T,cy+ay*T,T*.035,0,7);c.fill()}
+  }
+  const vg=c.createRadialGradient(W/2,W/2,W*.35,W/2,W/2,W*.75);vg.addColorStop(0,'rgba(10,5,30,0)');vg.addColorStop(1,'rgba(10,5,30,.4)');c.fillStyle=vg;c.fillRect(0,0,W,W);
+  bgc=cv;return cv;
+}
+const PAL=(el,skin)=>{const u=st.user||{},sk=SKINS.find(x=>x.id===(skin||u.skin))||SKINS[0],p={P:'#3b4a8a',B:'#5a3520',C:PC[el],D:shade(PC[el],.68),S:'#f2c9a0',S2:'#ffe4c8',H:u.sexo==='f'?'#5a2a18':'#3a2416',f:u.sexo==='f'};
+  if(sk.C)Object.assign(p,{C:sk.C,D:sk.D,P:sk.P});if(sk.H)p.H=sk.H;p.acc=sk.acc;return p};
+const MC={ari:['#f4f6fb','#c4cbe0','#6b6b78'],tou:['#6fa84f','#4c7a34','#d8d0c0'],gem:['#d9534f','#a33a37','#3a2416'],can:['#e9f7f6','#9fd4cf','#5a3a22'],leo:['#2c3e70','#1c2a50','#c9c9d2'],vir:['#f4f6fb','#c4cbe0','#2a1a10'],lib:['#2a2a33','#15151c','#e0e0e6'],esc:['#7a4fb0','#56347f','#2a1a10'],sag:['#c9a46a','#9a7a44','#ececf2'],cap:['#f28c28','#c0661a','#6b6b78'],aqu:['#2f6b5a','#1f4a3e','#2a1a10'],pei:['#f2c14e','#c08a24','#ececf2']};
+const PAL_M_OF=id=>{const m=MC[id]||MC.pei;return{P:'#3a3550',B:'#2a1a16',C:m[0],D:m[1],S:'#f0c39a',S2:'#ffe0c0',H:m[2]}};
+const PAL_M={P:'#5a3a6a',B:'#3a2416',C:'#f2c14e',D:'#c08a24',S:'#f0c39a',S2:'#ffe0c0',H:'#ececf2'};
+function draw(ts){
+  if(CV.hidden||!st.g){raf=0;return}
+  const g=st.g,s=S[st.sign],dpr=window.devicePixelRatio||1,Wd=CV.clientWidth,Hd=CV.clientHeight;
+  if(CV.width!==Math.round(Wd*dpr)||CV.height!==Math.round(Hd*dpr)){CV.width=Math.round(Wd*dpr);CV.height=Math.round(Hd*dpr)}
+  const c=CV.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const T=Math.floor(Math.min(Wd,Hd)/10),ox=Math.floor((Wd-T*10)/2),oy=Math.floor((Hd-T*10)/2),nk=near();
+  c.fillStyle='#1a1030';c.fillRect(0,0,Wd,Hd);
+  if(st.view==='cine'){drawCine(c,T,ox,oy,ts,dpr);raf=requestAnimationFrame(draw);return}
+  if(st.view==='ending'){drawEnding(c,T,ox,oy,ts);raf=requestAnimationFrame(draw);return}
+  if(st.room){drawRoom(c,T,ox,oy,ts,st.room);raf=requestAnimationFrame(draw);return}
+  c.drawImage(bg(T,s.el,dpr),ox,oy,T*10,T*10);
+  const pulse=.5+.5*Math.sin(ts/280);
+  for(const k in B){const[dx,dy]=B[k].d,cx=ox+dx*T+T/2,cy=oy+dy*T+T*.62,R=T*.5,on=k===nk,gl=c.createRadialGradient(cx,cy,0,cx,cy,R);gl.addColorStop(0,`rgba(255,220,120,${on?.55+pulse*.3:.22+pulse*.1})`);gl.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=gl;c.beginPath();c.ellipse(cx,cy,R,R*.6,0,0,7);c.fill()}
+  doll(c,ox+NPC[0]*T+T/2,oy+NPC[1]*T+T*.9,T,[0,1],ts,false,PAL_M_OF(s.id),true);
+  const bx=ox+NPC[0]*T+T*.82,by=oy+NPC[1]*T-T*.55+Math.sin(ts/300)*T*.04;
+  c.fillStyle='#fff';c.strokeStyle='#2a1a2e';c.lineWidth=T*.03;c.beginPath();c.arc(bx,by,T*.17,0,7);c.fill();c.stroke();c.fillStyle='#2a1a2e';c.font=`900 ${Math.round(T*.26)}px "Nunito Sans",system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('!',bx,by+T*.01);
+  g.px+=(g.x-g.px)*.2;g.py+=(g.y-g.py)*.2;const mv=!arrived();
+  if(!mv){g.px=g.x;g.py=g.y;const hd=held||padHeld;if(hd)move(hd)}
+  doll(c,ox+g.px*T+T/2,oy+g.py*T+T*.9,T,g.dir,ts,mv,PAL(s.el),false);
+  raf=requestAnimationFrame(draw);
+}
+const KNOB=document.getElementById('knob');
+function joyMove(e){e.preventDefault();const r=PAD.getBoundingClientRect(),R=r.width/2-20;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const len=Math.hypot(dx,dy);if(len>R){dx=dx/len*R;dy=dy/len*R}KNOB.style.transform=`translate(${dx}px,${dy}px)`;if(len<14){held=null;return}const d=Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];if(!held||held[0]!==d[0]||held[1]!==d[1]){held=d;move(d)}}
+const joyEnd=()=>{held=null;KNOB.style.transform=''};
+PAD.addEventListener('pointerdown',e=>{try{PAD.setPointerCapture(e.pointerId)}catch(_){}joyMove(e)});
+PAD.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse')joyMove(e)});
+PAD.addEventListener('pointerup',joyEnd);PAD.addEventListener('pointercancel',joyEnd);PAD.addEventListener('lostpointercapture',joyEnd);
+EXIT.onclick=()=>leave();
+ACT.onclick=doAct;
+const KEYS={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
+document.addEventListener('keydown',e=>{if(st.view!=='play'||e.target.tagName==='INPUT')return;const k=KEYS[e.key];if(k){e.preventDefault();held=k;move(k)}else if(e.key===' '||e.key==='Enter'||e.key==='e'||e.key==='E'){e.preventDefault();doAct()}else if(e.key==='c'||e.key==='C'||e.key==='b'||e.key==='B'){bAct()}else if(e.key==='Escape'){leave()}});
+document.addEventListener('keyup',e=>{const k=KEYS[e.key];if(k&&held===k)held=null});
+window.claude?.hot?.snapshot?.(()=>st);
+function start(d){
+  wheel();
+  if(d&&d.user&&d.sign>=0){st=Object.assign(st,d);spinTo(st.sign);lives(st.sign)}else lives(-1);
+  render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+</body>
+</html>
