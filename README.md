@@ -1,8 +1,10 @@
-# Roda das 12 Vidas
+# The Last Reincarnation
+
+*A roda das 12 vidas*
 
 Um jogo em que a sua alma atravessa os doze signos do zodíaco, um por vida. Áries é o primeiro nascimento. Peixes é a última reencarnação.
 
-**Jogar agora:** https://lucasblacks2.github.io/Jogo-dos-12-vidas-/
+**Jogar agora:** https://lucasblacks2.github.io/The-Last-Reincarnation/
 
 **Trailer:** [assets/trailer.mp4](assets/trailer.mp4)
 
