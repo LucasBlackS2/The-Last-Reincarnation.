@@ -57,6 +57,7 @@ Dizem que, ao final das 12 vidas, a alma que viveu com sabedoria vira uma estrel
 - **Atributos:** Inteligência, Destreza, Carisma e Vigor. Ganhe XP, suba de nível e escolha o que melhorar.
 - **Moedas, loja e inventário:** café especial, livro avançado, o item da sua profissão e o amuleto do seu signo.
 - **Moradores com missões extras:** Dona Rita, Pedrinho e Seu Zé, com diálogos de várias respostas.
+- **Perguntas no estudo:** cada vez que você estuda, responde uma pergunta fácil sobre a sua profissão, quase sempre de verdadeiro ou falso. Acertar dá conhecimento e XP extras.
 
 ## Recursos
 
