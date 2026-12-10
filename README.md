@@ -51,6 +51,13 @@ Dizem que, ao final das 12 vidas, a alma que viveu com sabedoria vira uma estrel
 | Sair de um lugar | Esc | Botão Sair | Y / Triângulo |
 | Ligar ou desligar música | | Botão de música | Start |
 
+## Modo RPG
+
+- **Mapa grande** com câmera que segue o personagem: praça com fonte, lago, jardim, postes de luz e ciclo de dia e noite.
+- **Atributos:** Inteligência, Destreza, Carisma e Vigor. Ganhe XP, suba de nível e escolha o que melhorar.
+- **Moedas, loja e inventário:** café especial, livro avançado, o item da sua profissão e o amuleto do seu signo.
+- **Moradores com missões extras:** Dona Rita, Pedrinho e Seu Zé, com diálogos de várias respostas.
+
 ## Recursos
 
 - Personagens animados em quatro direções, cenários de mapa, sala de aula, prática, trabalho e casa
